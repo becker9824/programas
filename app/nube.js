@@ -108,6 +108,8 @@ const accessKey = () => nube.me ? JSON.stringify([!!nube.me.admin, [...(nube.me.
 // Solo Servicio (de fábrica): grupos, salidas, predicación pública y territorios los cambian Servicio y el coordinador.
 // Desactivado (congData.soloServicio === false), también el secretario (grupos), los ancianos (salidas y turnos) y la función Territorios.
 const soloServicio = () => !nube.congData || nube.congData.soloServicio !== false;
+// Hermanos: cualquier anciano los agrega, cambia y borra
+const canPeople = () => !FB_CONFIG || isElder();
 const canPreach = () => can('servicio') || (!soloServicio() && isElder());
 const canTerritories = () => can('servicio') || (!soloServicio() && can('territorios'));
 const canGroups = () => can('servicio') || (!soloServicio() && can('secretario'));
@@ -448,7 +450,7 @@ async function firstLoad() {
 }
 
 function saveCloud() {
-  if (!can('programa') || !nube.listo) return;
+  if (!(can('programa') || isElder()) || !nube.listo) return;
   clearTimeout(saveCloud.t);
   saveCloud.t = setTimeout(uploadState, 800);
 }
@@ -478,9 +480,11 @@ function mergeDuplicateWeeks() {
 }
 async function uploadState() {
   clearTimeout(saveCloud.t); saveCloud.t = null;
-  if (!nube.cong || !can('programa')) return; // ya se cerró la sesión
+  const full = can('programa');
+  if (!nube.cong || !(full || isElder())) return; // ya se cerró la sesión
   const writes = [];
   for (const [col, key] of COLLS) {
+    if (!full && col !== 'perfiles') continue; // los demás ancianos solo cambian hermanos
     const sent = nube.sent[col] || (nube.sent[col] = new Map()), now = new Map(state[key].map(o => [o.id, o]));
     for (const [id, o] of now) {
       const json = stable(o), prev = sent.get(id);
@@ -496,6 +500,7 @@ async function uploadState() {
   }
   const caps = state.profiles.filter(p => p.capitan).map(p => ({ perfil: p.id, nombre: p.name })).sort(byNombre), capsJson = JSON.stringify(caps);
   if (nube.sent.capitanes !== capsJson) { nube.sent.capitanes = capsJson; writes.push(F.setDoc(congRef('capitanes', 'hermanos'), { lista: caps })); }
+  if (!full) { try { await Promise.all(writes); } catch (e) { toast('No se pudo guardar en la nube: ' + errMsg(e)); } return; }
   const config = clean(configOf(state)), json = stable(config);
   if (nube.sent.config !== json) {
     if (nube.listo && nube.sent.config && stable(JSON.parse(nube.sent.config).settings) !== stable(config.settings)) logChange('Cambió los ajustes del programa');

@@ -110,7 +110,8 @@ service cloud.firestore {
       // Los demás ancianos (secretario, función Anciano) también los leen: informes y directorio.
       match /perfiles/{id} {
         allow read: if isElder(c);
-        allow write: if can(c, 'programa');
+        // Cualquier anciano agrega, cambia y borra hermanos
+        allow write: if isElder(c);
         // El secretario marca a los precursores (regular o auxiliar y sus meses)
         allow update: if can(c, 'secretario') && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tipo', 'auxMeses'])
           && request.resource.data.get('tipo', 'pub') in ['pub', 'aux', 'reg', 'no']
@@ -204,7 +205,7 @@ service cloud.firestore {
       // capitanes/hermanos = hermanos marcados como capitán (la escribe Programa VyM al guardar).
       match /capitanes/{doc} {
         allow read: if isActive(c);
-        allow write: if (doc == 'lista' && isAdmin(c)) || (doc == 'hermanos' && can(c, 'programa'));
+        allow write: if (doc == 'lista' && isAdmin(c)) || (doc == 'hermanos' && isElder(c));
       }
       // Anuncios: los publican los ancianos y solo ellos los ven, salvo los que comparten con toda
       // la congregación (publico: true; los demás los piden con where('publico', '==', true)).
@@ -381,7 +382,7 @@ service cloud.firestore {
       // Programa de las semanas, ya con nombres: lo ve cualquier miembro activo.
       match /publico/{doc} {
         allow read: if isActive(c);
-        allow write: if can(c, 'programa') || (doc == 'precursores' && can(c, 'secretario'));
+        allow write: if can(c, 'programa') || (doc == 'precursores' && isElder(c));
       }
 
       // Informe mensual: id = perfil_AAAA-MM. Cada quien el suyo (si la congregación

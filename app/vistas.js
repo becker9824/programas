@@ -784,7 +784,7 @@ function renderEditor(p) {
 // Los ancianos (cualquier función) ven la lista y el directorio; solo Programa VyM cambia los demás datos
 const awayTag = pr => { const a = awayNow(pr.id); return a ? h('span', { class: 'tag-fam', style: { color: 'var(--orange)' }, title: a.nota || null }, awayText(a)) : null; };
 function renderPeople() {
-  const prog = !FB_CONFIG || can('programa'), elder = FB_CONFIG && isElder();
+  const prog = canPeople(), elder = FB_CONFIG && isElder();
   let sort = prog ? 'stale' : 'az', sexF = 'all';
   const filter = h('input', { type: 'search', placeholder: 'Buscar…', oninput: () => fill() });
   const tbody = h('tbody');
@@ -1091,7 +1091,8 @@ function nomPrefsCard() {
 // En la versión web no se puede leer jw.org, así que no se intenta solo.
 function startJw() {
   if (location.protocol === 'https:' && !JW_PROXY) return;
-  if (Date.now() - state.lastSync > 12 * 36e5 || !state.programs.some(p => p.date >= mondayOf(todayISO()))) syncGuides(false);
+  if (Date.now() - state.lastSync > 12 * 36e5 || !state.programs.some(p => p.date >= mondayOf(todayISO()))
+    || state.programs.some(p => p.date >= addDays(mondayOf(todayISO()), -7) && brokenWeek(p))) syncGuides(false);
   else ensureSongTitles(state.programs);
 }
 // Sin internet: se puede seguir usando; los cambios se suben solos al volver la conexión

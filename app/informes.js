@@ -38,7 +38,7 @@ function pioneerTag(pr) {
 // Los publicadores no leen los perfiles: para proponer su grupo en su informe se publica quién es precursor.
 // publico/precursores = { reg: [perfiles], aux: { perfil: [meses] } } (lista vacía = todos los meses).
 function publishPioneers() {
-  if (!FB_CONFIG || !nube.cong || !(can('programa') || can('secretario'))) return;
+  if (!FB_CONFIG || !nube.cong || !isElder()) return;
   const data = { reg: state.profiles.filter(p => p.tipo === 'reg').map(p => p.id).sort(),
     aux: Object.fromEntries(state.profiles.filter(p => p.tipo === 'aux').map(p => [p.id, [...(p.auxMeses || [])].sort()])) };
   const json = stable(data);

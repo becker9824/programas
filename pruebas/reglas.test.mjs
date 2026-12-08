@@ -93,13 +93,14 @@ test('publicador: ve el programa, no los datos; envía solo su informe', async (
   await assertFails(getDocs(collection(p, 'congregaciones', C, 'informes')));
 });
 
-test('secretario: ve y captura los informes de todos, lee perfiles pero no los cambia', async () => {
+test('secretario: ve y captura los informes de todos; como anciano, también cambia hermanos', async () => {
   const s = db('secre');
   await assertSucceeds(getDocs(collection(s, 'congregaciones', C, 'informes')));
   await assertSucceeds(setDoc(cdoc(s, 'informes', 'p3_2026-10'), informe('p3', 'secre')));
   await assertSucceeds(setDoc(cdoc(s, 'informes', 'p1_2026-10'), informe('p1', 'secre', { horas: 10 })));
   await assertSucceeds(getDocs(collection(s, 'congregaciones', C, 'perfiles')));
-  await assertFails(setDoc(cdoc(s, 'perfiles', 'p1'), { name: 'Cambiado' }));
+  await assertSucceeds(setDoc(cdoc(s, 'perfiles', 'p9'), { name: 'Nuevo del secretario' }));
+  await assertSucceeds(deleteDoc(cdoc(s, 'perfiles', 'p9')));
   // Ve las semanas y los ajustes (reunión del fin de semana), pero no los cambia
   await assertSucceeds(getDocs(collection(s, 'congregaciones', C, 'semanas')));
   await assertSucceeds(getDoc(cdoc(s, 'config', 'ajustes')));
@@ -285,8 +286,11 @@ test('directorio: lo ven los ancianos (cualquier función), no los publicadores'
   await assertSucceeds(updateDoc(cdoc(db('admin'), 'miembros', 'pub'), { permisos: ['ancianos'] }));
   await assertSucceeds(getDoc(cdoc(db('pub'), 'contactos', 'p1')));
   await assertSucceeds(getDocs(collection(db('pub'), 'congregaciones', C, 'perfiles')));
-  await assertFails(setDoc(cdoc(db('pub'), 'perfiles', 'p1'), { name: 'Cambiado' }));
+  // Cualquier anciano agrega, cambia y borra hermanos
+  await assertSucceeds(setDoc(cdoc(db('pub'), 'perfiles', 'p9'), { name: 'Nuevo del anciano' }));
+  await assertSucceeds(deleteDoc(cdoc(db('pub'), 'perfiles', 'p9')));
   await assertSucceeds(updateDoc(cdoc(db('admin'), 'miembros', 'pub'), { permisos: [] }));
+  await assertFails(setDoc(cdoc(db('pub'), 'perfiles', 'p9'), { name: 'Sin funciones' }));
   await assertFails(getDoc(cdoc(db('pub'), 'contactos', 'p1')));
 });
 
@@ -423,11 +427,9 @@ test('ausencias: cada quien la suya; programa y secretario las de todos', async 
   await assertSucceeds(deleteDoc(cdoc(db('secre'), 'ausencias', 'p3')));
 });
 
-test('precursores: el secretario marca regular o auxiliar y sus meses, nada más', async () => {
+test('precursores: el secretario marca regular o auxiliar y sus meses; un publicador no', async () => {
   await assertSucceeds(updateDoc(cdoc(db('secre'), 'perfiles', 'p1'), { tipo: 'aux', auxMeses: ['2026-11', '2026-12'] }));
   await assertSucceeds(updateDoc(cdoc(db('secre'), 'perfiles', 'p1'), { tipo: 'reg', auxMeses: [] }));
-  await assertFails(updateDoc(cdoc(db('secre'), 'perfiles', 'p1'), { name: 'Otro' }));
-  await assertFails(updateDoc(cdoc(db('secre'), 'perfiles', 'p1'), { tipo: 'inventado' }));
   await assertFails(updateDoc(cdoc(db('pub'), 'perfiles', 'p1'), { tipo: 'aux' }));
   await assertSucceeds(setDoc(cdoc(db('secre'), 'publico', 'precursores'), { reg: ['p1'], aux: {} }));
   await assertFails(setDoc(cdoc(db('secre'), 'publico', 'programa'), { semanas: '[]' }));

@@ -467,7 +467,7 @@ function shortNameOptions(full) {
   if (w.length < 3) return [];
   const out = [w[0] + ' ' + w[w.length - 2], w[1] + ' ' + w[w.length - 2], w[0] + ' ' + w[w.length - 1]];
   if (w.length >= 4) out.push(w[0] + ' ' + w[2]);
-  return [...new Set(out)].filter(x => x !== squash(full));
+  return [...new Set(out)].filter(x => x !== squash(full) && new Set(x.split(' ')).size === x.split(' ').length);
 }
 const famById = id => state.families.find(f => f.id === id);
 const famOf = pid => { const pr = profById(pid); return pr && pr.familyId ? famById(pr.familyId) : null; };

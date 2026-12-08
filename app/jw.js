@@ -36,7 +36,9 @@ function rowsFromHeading(piece, after, section, songHrefs) {
 function parseGuide(html, monday) {
   const doc = new DOMParser().parseFromString(html, 'text/html');
   const art = doc.querySelector('#article') || doc.querySelector('article') || doc.body;
-  const heads = [...art.querySelectorAll('h1, h2, h3')];
+  // Desde 2027 las canciones (con oración y "Palabras de introducción") vienen en párrafos, no en encabezados
+  const isSongP = el => el.tagName === 'P' && /^canci[oó]n\s+\d+/i.test(squash(el.textContent));
+  const heads = [...art.querySelectorAll('h1, h2, h3, p')].filter(el => el.tagName !== 'P' || isSongP(el));
   let reading = '', section = '', title = '';
   const rows = [];
   heads.forEach((el, i) => {
@@ -154,6 +156,37 @@ function setSync(text, warn = false) {
   if (el) { el.textContent = text; el.className = warn ? 'notice warn' : 'muted small-text'; }
 }
 
+// Semana de jw.org a la que le faltan las oraciones (se bajó antes del arreglo de 2027): se vuelve a leer
+// y se le pasan las asignaciones que ya tenía, fila por fila.
+const brokenWeek = p => p.source === 'jw' && !p.rows.some(r => r.kind === 'prayer');
+function mergeRows(oldRows, newRows) {
+  const used = new Set();
+  const same = (o, n) => o.kind === n.kind && (o.kind === 'part' ? (o.num != null && o.num === n.num) || norm(o.title) === norm(n.title) : norm(o.title || '') === norm(n.title || ''));
+  for (const n of newRows) {
+    const o = oldRows.find(o => !used.has(o) && same(o, n));
+    if (!o) continue;
+    used.add(o);
+    n.id = o.id;
+    for (const k of ['a', 'b', 'xa', 'xb']) if (o[k]) n[k] = o[k];
+    if (o.title && o.kind === 'part' && o.title !== n.title && !n.title) n.title = o.title;
+  }
+  // Filas que se agregaron a mano: se quedan, antes de las palabras de conclusión
+  const extra = oldRows.filter(o => !used.has(o) && (o.a || o.b || o.kind === 'part'));
+  if (extra.length) { const end = newRows.findIndex(r => r.kind === 'chair' && !r.intro); newRows.splice(end < 0 ? newRows.length : end, 0, ...extra); }
+  return newRows;
+}
+async function repairWeeks(from) {
+  let n = 0;
+  for (const p of state.programs.filter(q => q.date >= from && brokenWeek(q))) {
+    try {
+      const g = await fetchGuide(p.date);
+      if (!g || !g.rows.some(r => r.kind === 'prayer')) continue;
+      p.rows = mergeRows(p.rows, g.rows); if (!p.reading) p.reading = g.reading; n++;
+    } catch (e) {}
+  }
+  return n;
+}
+
 async function syncGuides(manual) {
   if (syncing) return;
   syncing = true;
@@ -168,6 +201,7 @@ async function syncGuides(manual) {
     return;
   }
   const start = mondayOf(todayISO());
+  const repaired = await repairWeeks(addDays(start, -7));
   let added = 0, failed = 0;
   for (let i = 0; i < state.settings.weeksAhead; i++) {
     const monday = addDays(start, i * 7), key = weekKey(monday);
@@ -188,7 +222,7 @@ async function syncGuides(manual) {
   await ensureSongTitles(state.programs);
   syncing = false;
   setSync(failed ? 'No se pudo conectar con jw.org. Revisa tu conexión a internet.'
-    : added ? `Se agregaron ${added} semana${added > 1 ? 's' : ''} desde jw.org.`
+    : added || repaired ? [added ? `Se agregaron ${added} semana${added > 1 ? 's' : ''} desde jw.org.` : '', repaired ? `Se completaron ${repaired} semana${repaired > 1 ? 's' : ''} (presidente, canciones y oraciones).` : ''].filter(Boolean).join(' ')
       : 'Todo al día: no hay semanas nuevas publicadas todavía.', !!failed);
   if (view.name === 'list') render();
 }

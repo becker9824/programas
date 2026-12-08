@@ -107,7 +107,7 @@ function openProfileDialog(prof, opts = {}) {
   privField.querySelectorAll('button').forEach(b => b.addEventListener('click', syncReading));
   const err = h('div', { class: 'err' });
   // Directorio (solo los ancianos): contactos/{perfil}, aparte para que los demás no lo vean
-  const showContact = FB_CONFIG && isElder(), ro = FB_CONFIG && !can('programa');
+  const showContact = FB_CONFIG && isElder(), ro = !canPeople();
   const c0 = prof && showContact ? nube.contactos.get(prof.id) || {} : {};
   const telI = h('input', { type: 'tel', value: c0.tel || '', placeholder: 'Con lada, ej.: +52 55 1234 5678' });
   const dirI = h('textarea', { rows: 2, maxlength: 300, placeholder: 'Calle, número, colonia…' }, c0.dir || '');
@@ -196,7 +196,8 @@ function openProfileDialog(prof, opts = {}) {
       prof && !ro ? h('button', { class: 'btn danger', style: { marginRight: 'auto' }, onclick: () => {
         if (!confirm(`¿Eliminar a ${prof.name}?${hist.length ? ' Se quitará de las ' + hist.length + ' asignaciones donde aparece.' : ''}${account ? ' Su cuenta sigue en la congregación, sin hermano.' : ''}`)) return;
         state.profiles = state.profiles.filter(x => x !== prof);
-        for (const q of state.programs) for (const r of q.rows) for (const k of ['a', 'b', 'xa', 'xb']) if (r[k] === prof.id) r[k] = null;
+        // Quitarlo del programa lo hace quien maneja el programa; para los demás, deja de salir solo (ya no existe su ficha)
+        if (!FB_CONFIG || can('programa')) for (const q of state.programs) for (const r of q.rows) for (const k of ['a', 'b', 'xa', 'xb']) if (r[k] === prof.id) r[k] = null;
         if (account) memberUpdate(account, { perfil: null });
         if (oldGroup && (!FB_CONFIG || canGroups())) setGroupMember(prof.id, oldGroup, null);
         save(); saved = true; dlg.close(); render();
