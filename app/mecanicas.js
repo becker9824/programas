@@ -286,6 +286,11 @@ function renderHome() {
     hero,
     setupChecklist(),
     FB_CONFIG && !EMU ? pushCard(true) : null,
-    (myView() || {}).sinAsignacion ? null : nextAssignmentCard(weeks),
+    easyAsked() ? null : h('div', { class: 'card easy-ask' },
+      h('strong', null, '👓 ¿Te cuesta leer o usar la app?'),
+      h('p', null, 'Con la vista fácil todo se ve más grande y en Inicio queda solo lo importante. Se puede cambiar cuando quieras en Ajustes.'),
+      h('div', { class: 'row' }, h('button', { class: 'btn primary easy-big', onclick: () => setEasy(true) }, 'Sí, más fácil'),
+        h('button', { class: 'btn', onclick: () => { try { localStorage.setItem('facil', 'no'); } catch (e) {} render(); } }, 'No, así está bien'))),
+    (myView() || {}).sinAsignacion && !easyMode() ? null : nextAssignmentCard(weeks),
     h('div', { class: 'tiles' }, customTiles(tiles)));
 }

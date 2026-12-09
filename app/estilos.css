@@ -172,7 +172,9 @@ dialog.dlg.wide { width: min(760px, calc(100vw - 32px)); }
 }
 .pfoot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding-top: 12px; }
 .total { font-size: 13px; color: var(--muted); }
-.mine-next { justify-content: space-between; gap: 8px; margin-top: 4px; }
+.mine-next { justify-content: space-between; gap: 8px; margin-top: 4px; flex-wrap: nowrap; }
+.mine-next > span { flex: 1; min-width: 0; }
+.mine-next > .btn, .mine-next > .conf-ok { flex: none; }
 .conf-ok { color: var(--green, #1e8e3e); font-weight: 600; font-size: 13px; }
 .conf-mark { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); color: var(--green, #1e8e3e); font-weight: 700; pointer-events: none; }
 .ord-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--border); }
@@ -769,3 +771,24 @@ a.btn { text-decoration: none; }
   background: var(--accent-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232563eb' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 13l3-8h12l3 8v6H3z'/%3E%3Cpath d='M3 13h5l1.5 3h5l1.5-3h5'/%3E%3C/svg%3E") center / 26px no-repeat; }
 @media (max-width: 760px) { .brand { flex: 1 1 auto; max-width: none; } .net-bar { top: 62px; } }
 .link-paste { margin: 6px 0 10px; } .link-paste summary { cursor: pointer; color: var(--accent); font-size: 14px; font-weight: 600; } .link-paste[open] { display: grid; gap: 8px; }
+
+/* ---------- vista fácil (mas.js: easyMode) ---------- */
+.easy-ask { padding: 18px; margin-bottom: 14px; border: 2px solid var(--accent); display: grid; gap: 8px; font-size: 16px; }
+.easy-ask p { margin: 0; }
+.mine.easy { padding: 20px; gap: 8px; border-left-width: 6px; }
+.mine.easy .easy-label { font-size: 15px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .03em; }
+.mine.easy .easy-rel { font-size: 22px; font-weight: 800; color: var(--accent); }
+.mine.easy .easy-when { font-size: 17px; }
+.mine.easy .mine-t { font-size: 24px; line-height: 1.2; }
+.mine.easy .easy-role { font-size: 18px; }
+.btn.easy-big { min-height: 54px; font-size: 18px; padding: 10px 22px; }
+.mine.easy .easy-big { width: 100%; margin-top: 6px; }
+.easy-ok { font-size: 17px; padding: 8px 0; }
+.easy-next { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); display: grid; gap: 6px; }
+.easy-next-row { font-size: 16px; }
+.facil .tile { padding: 18px; }
+.facil .tile-t { font-size: 15px; }
+.facil .tile-v { font-size: 19px; }
+.facil .tile-s { font-size: 14px; }
+.facil .btn { min-height: 46px; }
+.facil .vweek .vnames .yo { font-size: 1.1em; }

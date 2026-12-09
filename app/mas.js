@@ -822,6 +822,22 @@ function menuRow() {
   return h('div', { style: { margin: '10px 0' } }, h('strong', { class: 'small-text' }, '🧭 Menú'), box,
     h('div', { class: 'muted small-text', style: { marginTop: '4px' } }, 'Todo suelto deja arriba las principales; las demás van en Más, ordenadas.'));
 }
+// Vista fácil (en cada equipo): letra muy grande, botones grandes y en Inicio solo lo importante, para quien le cuesta usar la app
+const easyMode = () => { try { return localStorage.getItem('facil') === 'si'; } catch (e) { return false; } };
+const easyAsked = () => { try { return localStorage.getItem('facil') != null; } catch (e) { return true; } };
+function applyEasy() { document.documentElement.classList.toggle('facil', easyMode()); }
+function setEasy(on) {
+  try { localStorage.setItem('facil', on ? 'si' : 'no'); localStorage.setItem('letra', on ? '1.25' : '1'); } catch (e) {}
+  applyTextSize(); applyEasy(); render();
+  if (on) toast('Listo: letra grande y solo lo importante. Se cambia en Ajustes.');
+}
+applyEasy();
+function easyRow() {
+  const box = h('div', { class: 'chips wide', style: { margin: '6px 0 0' } },
+    [[false, 'Normal'], [true, '👓 Fácil']].map(([v, t]) => h('button', { class: easyMode() === v ? 'on' : '', onclick: () => setEasy(v) }, t)));
+  return h('div', { style: { margin: '10px 0' } }, h('strong', { class: 'small-text' }, '👓 Vista fácil (en este equipo)'), box,
+    h('div', { class: 'muted small-text', style: { marginTop: '4px' } }, 'Letra muy grande, botones grandes y en Inicio solo lo importante. Ideal para hermanos mayores.'));
+}
 function textSizeRow() {
   const box = h('div', { class: 'chips wide', style: { margin: '6px 0 0' } });
   const paint = () => box.replaceChildren(...TEXT_SIZES.map(([v, t], i) => h('button', { class: textSize() === v ? 'on' : '', style: { fontSize: (13 + i * 2) + 'px' },

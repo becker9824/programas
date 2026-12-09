@@ -276,9 +276,10 @@ function watchAuth() {
 function stopListening() { nube.unsubDatos.forEach(f => f()); nube.unsubDatos = []; stopViewSubs(); }
 
 // Escucha lo que esta cuenta puede ver según sus funciones. Los cambios de otros llegan solos.
-function enterCongregation() {
+function enterCongregation(keep) {
   stopListening();
-  nube.listo = false; nube.sent = {}; nube.ultimoPub = ''; captainsSent = ''; view = { name: 'inicio' };
+  nube.fallo = false;
+  nube.listo = false; nube.sent = {}; nube.ultimoPub = ''; captainsSent = ''; view = keep || { name: 'inicio' };
   state = defaults();
   loadingScreen();
   const waiting = new Set();
@@ -297,6 +298,7 @@ function enterCongregation() {
         else { nube.redraw = true; if (!['cong', 'anuncios', 'contactos'].includes(name)) toast('Otro hermano hizo cambios; se verán al terminar de editar.'); }
       }
     }, e => {
+      nube.fallo = true; // esta escucha ya no avisará más: se abre de nuevo al volver a la app (abajo)
       if (!soft) return screenMessage(errMsg(e));
       if (waiting.delete(name) && !waiting.size) firstLoad();
     }));
@@ -509,7 +511,14 @@ async function uploadState() {
   try { await Promise.all(writes); await publishProgram(); }
   catch (e) { toast('No se pudo guardar en la nube: ' + errMsg(e)); }
 }
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && saveCloud.t) uploadState(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && saveCloud.t) uploadState(); else reListen(); });
+// Una escucha que falló (sin internet un buen rato, permisos que cambiaron…) no vuelve a avisar: los cambios de otros
+// dejaban de llegar hasta cerrar la app. Al volver a ella, o al volver el internet, se abre todo de nuevo en la misma vista.
+function reListen() {
+  if (document.visibilityState !== 'visible' || !nube.fallo || !nube.cong || !nube.me || busy() || saveCloud.t) return;
+  enterCongregation(view);
+}
+addEventListener('online', reListen);
 
 // Lo que ven todos: semanas desde hace un mes, ya con horas y nombres (sin edades ni notas)
 function publicWeeks() {

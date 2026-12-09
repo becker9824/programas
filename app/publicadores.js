@@ -27,6 +27,21 @@ function nextAssignmentCard(weeks) {
     h('div', null, 'Un administrador todavía no ha unido tu cuenta con tu nombre en la lista de hermanos. Cuando lo haga, aquí verás tus asignaciones.'));
   const [x, ...rest] = myAssignments(weeks);
   if (!x) return h('div', { class: 'card mine' }, title, h('div', null, 'No tienes asignaciones en las próximas semanas.'));
+  const more = rest.length > 4 ? h('div', { class: 'small-text muted', style: { marginTop: '4px' } }, `y ${rest.length - 4} más: las ves en Semanas, con tu nombre resaltado.`) : null;
+  if (easyMode()) {
+    const rel = x.day === todayISO() ? 'Hoy' : x.day === addDays(todayISO(), 1) ? 'Mañana' : '';
+    return h('div', { class: 'card mine easy' },
+      h('div', { class: 'easy-label' }, '📌 Tu próxima asignación'),
+      rel ? h('div', { class: 'easy-rel' }, rel) : null,
+      h('div', { class: 'easy-when' }, x.when),
+      h('div', { class: 'mine-t' }, x.title),
+      x.role ? h('div', { class: 'easy-role' }, 'Tu parte: ', h('strong', null, x.role)) : null,
+      x.with ? h('div', { class: 'easy-role' }, 'Con: ', h('strong', null, x.with)) : null,
+      FB_CONFIG && x.key ? (confirmedOn(nube.me && nube.me.perfil, x.key) ? h('div', { class: 'conf-ok easy-ok' }, '✓ Ya avisaste que la recibiste')
+        : h('button', { class: 'btn primary easy-big', onclick: e => { e.target.disabled = true; confirmAssignment(x.key); } }, '✔ Ya la recibí')) : null,
+      rest.length ? h('div', { class: 'easy-next' }, h('div', { class: 'easy-label' }, 'Después'),
+        rest.slice(0, 3).map(y => h('div', { class: 'easy-next-row' }, h('strong', null, fmtShort(y.day)), ' · ', y.title))) : null);
+  }
   return h('div', { class: 'card mine' }, title,
     h('div', { class: 'mine-t' }, x.title),
     h('div', null, x.when),
@@ -34,7 +49,7 @@ function nextAssignmentCard(weeks) {
     x.detail ? h('div', { class: 'detail' }, x.detail) : null,
     h('div', { class: 'row', style: { marginTop: '8px' } }, confirmButton(x), calendarButton([x, ...rest])),
     rest.length ? h('div', { class: 'small-text muted', style: { marginTop: '10px' } }, 'Después:',
-      rest.map(y => h('div', { class: 'row mine-next' }, h('span', null, `${fmtShort(y.day)} · ${y.title}`), confirmButton(y, true)))) : null);
+      rest.slice(0, 4).map(y => h('div', { class: 'row mine-next' }, h('span', null, `${fmtShort(y.day)} · ${y.title}`), confirmButton(y, true))), more) : null);
 }
 
 function publicWeekCard(w, open) {
@@ -78,7 +93,7 @@ function renderPubList() {
   return h('div', null,
     h('h1', null, 'Semanas'),
     h('p', { class: 'sub' }, congName() || 'Programa de la reunión de entre semana'),
-    nextAssignmentCard(weeks),
+    easyMode() ? null : nextAssignmentCard(weeks),
     next.length ? next.map((w, i) => publicWeekCard(w, i === 0))
       : h('div', { class: 'card empty' }, 'Todavía no hay programas publicados.'));
 }
