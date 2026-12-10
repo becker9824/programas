@@ -79,6 +79,9 @@ function publicWeekCard(w, open) {
       h('span', { class: 'ptime small-text' }, m.label.split(' ')[0]),
       h('div', { class: 'vnames', style: { marginTop: 0 } }, m.items.map(it => h('span', { class: it.id === pid ? 'yo' : null }, `${it.l}: ${it.n}`)))));
   }
+  // Cronómetro para el presidente o el consejero (ancianos)
+  if (FB_CONFIG && isElder() && (w.rows || []).length) body.push(h('div', { class: 'row', style: { marginTop: '10px' } },
+    h('button', { class: 'btn', onclick: () => openMeetingTimer(timerFromPublic(w), w.title) }, '⏱ Cronómetro de la reunión')));
   return h('details', { class: 'card vweek ' + themeClass(), open: open || null },
     h('summary', null, h('strong', null, w.title), h('span', { class: 'muted small-text' }, ' · ' + w.meeting),
       FB_CONFIG ? eventsBetween(w.date, addDays(w.date, 6)).map(e => [' ', eventChip(e)]) : null),

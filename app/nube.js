@@ -534,7 +534,7 @@ function publicWeeks() {
   return state.programs.filter(p => p.date >= from).sort((a, b) => a.date.localeCompare(b.date)).map(p => {
     const t = timesFor(p);
     return { id: p.id, date: p.date, day: meetingDate(p), title: p.title, reading: p.reading || '', meeting: fmtMeeting(p),
-      rows: p.rows.map(r => ({ id: r.id, kind: r.kind, section: r.section || '', t: displayTitle(r), min: r.kind === 'part' ? +r.min || null : null,
+      rows: p.rows.map(r => ({ id: r.id, kind: r.kind, section: r.section || '', t: displayTitle(r), min: r.kind === 'part' ? +r.min || null : null, cmin: r.kind === 'chair' && +r.min ? +r.min : undefined,
         time: fmtTime(t[r.id]), detail: r.kind === 'part' ? r.detail || '' : '', labels: slotLabels(r),
         a: isAssignable(r) ? person(r.a) : null, b: isAssignable(r) && r.helper ? person(r.b) : null,
         ...(auxOn(p) && isAssignable(r) && hasAux(r) ? { xa: person(r.xa), xb: r.helper && r.kind !== 'chair' ? person(r.xb) : null,

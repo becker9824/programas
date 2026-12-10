@@ -721,6 +721,7 @@ function renderEditor(p) {
       h('button', { class: 'btn', onclick: () => { editing = !editing; build(); } }, editing ? '✓ Listo' : '✎ Editar programa'),
       h('button', { class: 'btn', onclick: () => openSlipsDialog(p) }, '📄 Hojas de asignación'),
       h('button', { class: 'btn', onclick: () => openWhatsAppDialog(p) }, '💬 Avisar por WhatsApp'),
+      h('button', { class: 'btn', title: 'Medir el tiempo de cada parte durante la reunión', onclick: () => openMeetingTimer(timerFromProgram(p), p.title) }, '⏱ Cronómetro'),
       FB_CONFIG && isElder() ? h('button', { class: 'btn', onclick: () => openWeekHistory(p) }, '🕓 Cambios') : null,
       h('button', { class: 'btn primary', onclick: () => downloadPDF([p]) }, '⬇ Programa PDF')].filter(Boolean));
     updateHints();
