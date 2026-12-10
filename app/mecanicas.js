@@ -190,6 +190,21 @@ function renderMecanicas() {
 }
 
 // ---------- inicio: lo importante de un vistazo, según las funciones de cada quien ----------
+// Asignaciones de los próximos 7 días que su dueño (con cuenta en la app) no ha confirmado
+function unconfirmedSoon() {
+  const today = todayISO(), end = addDays(today, 7), list = [];
+  const withAccount = new Set(nube.miembros.filter(m => m.estado === 'activo' && m.perfil).map(m => m.perfil));
+  let week = null;
+  for (const p of state.programs) {
+    const before = list.length;
+    const d = meetingDate(p);
+    if (d >= today && d <= end) for (const x of slotsOf(p)) if (x.pid && withAccount.has(x.pid) && !confirmedOn(x.pid, `${p.id}|${x.row.id}|${x.slot}`)) list.push({ pid: x.pid, p });
+    for (const [mtg] of MEETINGS) { const md = mecDate(p, mtg); if (md < today || md > end) continue;
+      for (const r of MEC) { const pid = mecGet(p, mtg, r.key); if (pid && !mecLinked(p, mtg, r.key) && withAccount.has(pid) && !confirmedOn(pid, `${p.id}|mec|${mtg}|${r.key}`)) list.push({ pid, p }); } }
+    if (!week && list.length > before) week = p.id;
+  }
+  return { list, week };
+}
 function renderHome() {
   const today = todayISO(), hour = new Date().getHours();
   const hello = hour < 12 ? 'Buenos días' : hour < 19 ? 'Buenas tardes' : 'Buenas noches';
@@ -241,6 +256,11 @@ function renderHome() {
     const empty = soon.reduce((a, p) => a + MEETINGS.reduce((b, [mtg]) => b + MEC.filter(r => !mecGet(p, mtg, r.key)).length, 0), 0);
     if (soon.length) tiles.push(tile('mecanicas', 'Asignaciones mecánicas', empty ? `${empty} espacio${empty > 1 ? 's' : ''} por llenar` : 'Todo asignado',
       'Próximas 4 semanas', () => go({ name: 'mecanicas' }), empty ? 'warn' : 'ok'));
+    // Quién no ha confirmado lo de los próximos 7 días (solo los que tienen cuenta y pueden confirmar)
+    const sc = unconfirmedSoon();
+    if (sc.list.length) tiles.push(Object.assign(tile('ausencia', 'Sin confirmar', `${sc.list.length} asignaci${sc.list.length === 1 ? 'ón' : 'ones'} en los próximos 7 días`,
+      [...new Set(sc.list.map(x => (profById(x.pid) || {}).name).filter(Boolean))].slice(0, 3).join(', '), () => sc.week ? go({ name: 'edit', id: sc.week }) : go({ name: 'list' }), 'warn'), { title: 'Asignaciones de los próximos 7 días que aún no confirman' }));
+    if (sc.list.length) tiles[tiles.length - 1].dataset.k = 'confirmar';
   }
   if (isElder()) {
     const waiting = pendingAccounts().length;

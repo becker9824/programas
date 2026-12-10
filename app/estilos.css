@@ -840,3 +840,11 @@ a.btn { text-decoration: none; }
 .resumen-asig .ra-total { font-weight: 600; }
 .resumen-asig .ra-kinds { display: flex; flex-wrap: wrap; gap: 6px; }
 .resumen-asig .ra-kinds span { font-size: 13px; padding: 2px 8px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); }
+
+/* Ayuda de cada pantalla (botón ? arriba) */
+.help-btn { margin-left: -6px; }
+.dlg.ayuda { max-width: 460px; }
+.dlg.ayuda h3 { margin: 0 0 6px; }
+.ay-que { margin: 0 0 12px; color: var(--muted); }
+.ay-pasos { margin: 0; padding-left: 22px; display: grid; gap: 8px; line-height: 1.45; }
+.ay-pasos li::marker { color: var(--accent, #2563eb); font-weight: 700; }

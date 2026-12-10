@@ -385,7 +385,7 @@ function backupsCard() {
 // usuarios/{uid}.vista = { nav: [vistas en orden], navOcultas: [...], inicio: [tarjetas en orden], inicioOcultas: [...], sinAsignacion }.
 // Solo la ve esa cuenta; los demás siguen viendo el orden de siempre.
 const HOME_TILES = [['list', 'Próxima reunión'], ['report', 'Tu informe del mes'], ['ausencia', 'Ausencia'], ['anuncios', 'Anuncios'],
-  ['people', 'Asignaciones por completar'], ['mecanicas', 'Asignaciones mecánicas'], ['users', 'Cuentas nuevas'], ['informes', 'Informes de la congregación'],
+  ['people', 'Asignaciones por completar'], ['mecanicas', 'Asignaciones mecánicas'], ['confirmar', 'Sin confirmar'], ['users', 'Cuentas nuevas'], ['informes', 'Informes de la congregación'],
   ['cuentas', 'Cuentas'], ['calendario', 'Próximo evento'], ['arreglos', 'Limpieza del Salón'], ['territorios', 'Territorios'],
   ['publica', 'Predicación pública'], ['pastoreo', 'Pastoreo'], ['privacidad', 'Solicitudes de privacidad']];
 const myView = () => (FB_CONFIG && isAdmin() && nube.vista) || null;

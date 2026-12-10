@@ -106,6 +106,9 @@ function buildNav(items = navItems()) {
   // Lupa de búsqueda rápida (también con Ctrl+K)
   const sb = document.querySelector('.search-btn');
   if (sb) { sb.hidden = !items.length; if (!sb.childElementCount) { sb.append(icon('search', 19)); sb.onclick = openSearch; } }
+  // Ayuda de la pantalla que está abierta (app/ayuda.js)
+  const hb = document.querySelector('.help-btn');
+  if (hb) { hb.hidden = !items.length; if (!hb.childElementCount) { hb.append(icon('help', 20)); hb.onclick = () => openHelp(); } }
   // Píldora que se desliza a la sección activa; el ícono da un saltito solo al cambiar de sección
   const changed = buildNav.last !== view.name; buildNav.last = view.name;
   const top = document.querySelector('header nav'), bottom = document.querySelector('.tabbar');
