@@ -705,13 +705,28 @@ function renderCalendar() {
 const SC_CONG = 'Superintendente de circuito';
 const SC_FINAL = 'Después del estudio de La Atalaya (30 min), discurso final del superintendente de circuito (30 min).';
 const visitOfWeek = p => (nube.visitas || []).find(x => x.desde <= addDays(p.date, 6) && (x.hasta || x.desde) >= p.date);
-const visitMidDone = p => p.rows.some(r => /superintendente de circuito/i.test(r.title || ''));
+const scRow = p => p.rows.find(r => /superintendente de circuito/i.test(r.title || ''));
+const visitMidDone = p => !!scRow(p);
 const visitFinDone = p => !!(p.fin && p.fin.visita);
-const visitAdjusted = p => visitMidDone(p) && visitFinDone(p);
+const visitAdjusted = p => visitMidDone(p) && visitFinDone(p) && !visitNamesMissing(p);
+// Su nombre (el que escribió el anciano en la visita) en su discurso de entre semana y en el del fin de semana
+const scName = p => { const v = visitOfWeek(p); return v && squash(v.sc || ''); };
+const visitNamesMissing = p => { const n = scName(p), r = scRow(p);
+  return !!n && ((r && r.a !== SC_ID + n && (!r.a || String(r.a).startsWith(SC_ID))) || (visitFinDone(p) && p.fin.orador !== n && (!p.fin.orador || p.fin.orador === SC_CONG || !p.fin.oradorId && p.fin.cong === SC_CONG))); };
+function fillVisitNames(p, n = scName(p)) {
+  if (!n) return false;
+  let changed = false; const r = scRow(p);
+  if (r && r.a !== SC_ID + n && (!r.a || String(r.a).startsWith(SC_ID))) { r.a = SC_ID + n; changed = true; }
+  if (visitFinDone(p) && p.fin.cong === SC_CONG && !p.fin.oradorId && p.fin.orador !== n) { p.fin.orador = n; changed = true; }
+  return changed;
+}
 function adjustForVisit(p) {
   const r = visitMidDone(p) ? null : p.rows.find(x => x.helper === 'Lector' || /estudio b[ií]blico de la congregaci/i.test(x.title || ''));
   const doFin = !visitFinDone(p);
-  if (!r && !doFin) return toast('Esta semana ya está lista para la visita.');
+  if (!r && !doFin) {
+    if (fillVisitNames(p)) { save(); toast(`Listo: ${scName(p)} quedó en sus discursos`); return true; }
+    return toast('Esta semana ya está lista para la visita.');
+  }
   // Si la visita ya tiene su reunión de entre semana (normalmente el martes), la semana pasa a ese día
   const v = visitOfWeek(p);
   const m = v && (v.reuniones || []).find(x => x.tipo === 'congregacion' && x.dia >= p.date && x.dia <= addDays(p.date, 6));
@@ -725,6 +740,7 @@ function adjustForVisit(p) {
   if (r) Object.assign(r, { title: 'Discurso de servicio del superintendente de circuito', min: 30, helper: null, a: null, b: null, detail: '', men: true });
   if (moved) p.meetingDay = day;
   if (doFin) p.fin = { ...f, orador: (v && v.sc) || SC_CONG, oradorId: null, cong: SC_CONG, tema: '', bosquejo: '', oradorTel: '', notas: SC_FINAL, visita: true };
+  fillVisitNames(p);
   save(); logChange(`Ajustó la semana ${p.title} para la visita del superintendente de circuito`);
   return true;
 }

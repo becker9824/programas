@@ -456,7 +456,8 @@ function timesFor(p) {
 }
 
 // ---------- perfiles y asignaciones ----------
-const profById = id => state.profiles.find(p => p.id === id);
+const SC_ID = 'sc:';
+const profById = id => typeof id === 'string' && id.startsWith(SC_ID) ? { id, name: id.slice(SC_ID.length), sex: 'M', visitante: true } : state.profiles.find(p => p.id === id);
 const profByName = name => state.profiles.find(p => norm(p.name) === norm(name)) || state.profiles.find(p => p.corto && norm(p.corto) === norm(name));
 // Nombre que sale en el programa (PDF, programa publicado, mecánicas): el corto si lo tiene; si no, el completo
 const progName = pr => pr ? (pr.corto || pr.name || '') : '';
@@ -572,6 +573,7 @@ const restText = (r, p) => {
 function statusFor(pid, p, ctx, counts, row, slot) {
   const prof = profById(pid);
   if (!prof) return { cls: 's-warn', text: 'Perfil eliminado' };
+  if (prof.visitante) return { cls: 's-stale', text: '🤝 Superintendente de circuito (de visita)' };
   if (counts[pid] > 1) return { cls: 's-dup', text: '⚠ Ya tiene otra intervención en esta semana' };
   const mec = Object.entries(((p.mec || {}).entre) || {}).find(([, id]) => id === pid);
   if (mec) return { cls: 's-dup', text: `⚠ Tiene asignación mecánica en esta reunión: ${MEC.find(r => r.key === mec[0]).label}` };

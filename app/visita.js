@@ -216,6 +216,9 @@ function openVisitEditor(v, ev) {
           if (id) await F.setDoc(congRef('eventos', id), evData);
           else id = (await F.addDoc(F.collection(F.db, 'congregaciones', nube.cong, 'eventos'), evData)).id;
           await F.setDoc(congRef('visitas', id), data);
+          // Si la semana ya está ajustada, el nombre del superintendente pasa a sus discursos
+          const wk = can('programa') && state.programs.find(q => q.date <= data.desde && addDays(q.date, 6) >= data.desde);
+          if (wk && fillVisitNames(wk, squash(data.sc))) save();
           logChange(`${v ? 'Cambió' : 'Preparó'} la visita del superintendente ${data.sc} (${visitRange(data)})`);
           toast('Visita guardada'); close();
         } catch (ex) { err.textContent = errMsg(ex); e.target.disabled = false; }
