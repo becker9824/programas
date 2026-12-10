@@ -242,9 +242,9 @@ function renderHome() {
     if (soon.length) tiles.push(tile('mecanicas', 'Asignaciones mecánicas', empty ? `${empty} espacio${empty > 1 ? 's' : ''} por llenar` : 'Todo asignado',
       'Próximas 4 semanas', () => go({ name: 'mecanicas' }), empty ? 'warn' : 'ok'));
   }
-  if (isAdmin()) {
-    const waiting = nube.miembros.filter(m => m.estado !== 'activo').length;
-    if (waiting) tiles.push(tile('users', 'Cuentas nuevas', `${waiting} esperando aprobación`, 'Toca para revisarlas en Hermanos', () => go({ name: 'people' }), 'warn'));
+  if (isElder()) {
+    const waiting = pendingAccounts().length;
+    if (waiting) tiles.push(tile('users', waiting === 1 ? '1 hermano quiere entrar' : `${waiting} hermanos quieren entrar`, 'Toca para dejarlos entrar', pendingAccounts().map(m => m.nombre).slice(0, 3).join(', '), () => go({ name: 'people' }), 'warn'));
   }
   if (can('secretario')) { const t = tile('report', 'Informes de la congregación', fmtMonth(defaultMonth()), 'Ver quién falta y capturar', () => go({ name: 'report' })); t.dataset.k = 'informes'; tiles.push(t); }
   if (can('cuentas') && nube.cuentasIni) {

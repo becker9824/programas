@@ -5,9 +5,10 @@
 // Coordinador, arriba de la lista de Hermanos: código, cuentas por aprobar y cuentas que no están
 // unidas a ningún hermano. Las funciones de las demás cuentas se cambian en el diálogo de cada hermano.
 function accountsPanel() {
+  const admin = isAdmin();
   const ms = [...nube.miembros].sort(byNombre);
-  const pending = ms.filter(m => m.estado !== 'activo');
-  const loose = ms.filter(m => m.estado === 'activo' && (!m.perfil || !profById(m.perfil)));
+  const pending = [...pendingAccounts()].sort(byNombre);
+  const loose = admin ? ms.filter(m => m.estado === 'activo' && (!m.perfil || !profById(m.perfil))) : [];
   const profiles = [...state.profiles].sort((a, b) => a.name.localeCompare(b.name, 'es'));
   const linked = new Map(ms.filter(m => m.estado === 'activo' && m.perfil).map(m => [m.perfil, m]));
   const profileSelect = (m, value, onchange) => h('select', { onchange: e => onchange(e.target.value || null) },
@@ -20,15 +21,15 @@ function accountsPanel() {
   const pendingRow = m => {
     let perfil = (profByName(m.nombre) || {}).id || null;
     const sel = profileSelect(m, perfil, v => { perfil = v; });
-    return h('div', { class: 'urow' },
-      h('div', { class: 'info' }, h('strong', null, m.nombre), h('div', { class: 'muted small-text' }, m.email)),
+    return h('div', { class: 'urow pending-row' },
+      h('div', { class: 'info' }, h('strong', null, '🙋 ' + m.nombre), h('div', { class: 'muted small-text' }, m.email)),
       h('label', { class: 'field' }, 'Es el hermano', sel),
-      h('button', { class: 'btn small', onclick: () => openProfileDialog(null, { name: m.nombre, onSave: p => { perfil = p.id; render(); } }) }, '+ Nuevo hermano'),
-      h('button', { class: 'btn small primary', onclick: () => memberUpdate(m, { estado: 'activo', perfil }, `${m.nombre} ya puede entrar`) }, 'Aprobar'),
+      can('programa') ? h('button', { class: 'btn small', onclick: () => openProfileDialog(null, { name: m.nombre, onSave: p => { perfil = p.id; render(); } }) }, '+ Nuevo hermano') : null,
+      h('button', { class: 'btn primary', onclick: () => memberUpdate(m, { estado: 'activo', perfil }, `${m.nombre} ya puede entrar`) }, '✅ Dejar entrar'),
       h('button', { class: 'btn small danger', onclick: async () => {
-        if (!confirm(`¿Rechazar la solicitud de ${m.nombre}?`)) return;
-        try { await F.deleteDoc(congRef('miembros', m.id)); } catch (e) { toast(errMsg(e)); }
-      } }, 'Rechazar'));
+        if (!confirm(`¿No dejar entrar a ${m.nombre}? Su solicitud se borra.`)) return;
+        try { await F.deleteDoc(congRef('miembros', m.id)); logChange(`No se dejó entrar a ${m.nombre}`); } catch (e) { toast(errMsg(e)); }
+      } }, 'No lo conozco'));
   };
 
   const looseRow = m => h('div', { class: 'urow' },
@@ -46,10 +47,12 @@ function accountsPanel() {
       h('div', { class: 'row spread' },
         h('div', null, h('div', { class: 'muted small-text' }, 'Código para crear cuenta'), h('div', { class: 'code' }, code || '—')),
         h('div', { class: 'row' },
-          h('button', { class: 'btn small', onclick: () => navigator.clipboard.writeText(code).then(() => toast('Código copiado')) }, 'Copiar'),
-          h('button', { class: 'btn small', onclick: changeCode }, 'Cambiar código'))),
-      h('p', { class: 'muted small-text', style: { margin: '8px 0 0' } }, 'Compártelo solo con hermanos de la congregación. Aunque alguien lo tenga, no entra hasta que el coordinador lo apruebe. Las funciones de cada cuenta se cambian tocando al hermano en la lista.')),
-    pending.length ? [h('h2', { class: 'group' }, `Cuentas esperando aprobación (${pending.length})`),
+          code ? h('a', { class: 'btn small primary', style: { textDecoration: 'none' }, target: '_blank', rel: 'noopener',
+            href: 'https://wa.me/?text=' + encodeURIComponent(`Para ver tus asignaciones en la app Programas de la congregación, toca este enlace y crea tu cuenta: ${inviteLink(code)}`) }, '📲 Invitar por WhatsApp') : null,
+          code ? h('button', { class: 'btn small', onclick: () => navigator.clipboard.writeText(inviteLink(code)).then(() => toast('Enlace de invitación copiado')) }, 'Copiar enlace') : null,
+          admin ? h('button', { class: 'btn small', onclick: changeCode }, 'Cambiar código') : null)),
+      h('p', { class: 'muted small-text', style: { margin: '8px 0 0' } }, 'Manda el enlace de invitación a cada hermano: lo toca, escribe su nombre y su correo, y aparece aquí abajo para que lo dejes entrar. Nadie entra sin que un anciano lo deje.' + (admin ? ' Las funciones de cada cuenta se cambian tocando al hermano en la lista.' : ''))),
+    pending.length ? [h('h2', { class: 'group' }, `Quieren entrar (${pending.length})`),
       h('div', { class: 'card', style: { padding: '4px 14px', marginBottom: '14px' } }, pending.map(pendingRow))] : null,
     loose.length ? [h('h2', { class: 'group' }, `Cuentas sin hermano (${loose.length})`),
       h('div', { class: 'card', style: { padding: '4px 14px', marginBottom: '14px' } }, loose.map(looseRow))] : null);
@@ -69,7 +72,7 @@ function navItems(all = false) {
   // Fin de semana: lo ven todos los ancianos; lo cambia Programa VyM
   if (isElder()) items.push(['finsemana', 'Fin de semana']);
   // Hermanos incluye el directorio: lo ven todos los ancianos (cualquier función)
-  if (isElder()) items.push(['people', 'Hermanos', isAdmin() ? nube.miembros.filter(m => m.estado !== 'activo').length : 0]);
+  if (isElder()) items.push(['people', 'Hermanos', pendingAccounts().length]);
   if (can('programa')) items.push(['families', 'Familias']);
   if (isElder()) items.push(['grupos', 'Grupos'], ['pastoreo', 'Pastoreo'], ['asistencia', 'Asistencia'], ['estadisticas', 'Estadísticas'], ['historial', 'Historial']);
   if (isElder()) items.push(['pantalla', 'Pantalla del Salón']);
@@ -861,7 +864,7 @@ function renderPeople() {
           : 'Teléfono, dirección y contacto de emergencia de cada hermano. Solo los ancianos ven esta información. Toca a un hermano para ver o cambiar sus datos de contacto.')),
       prog ? h('div', { class: 'row' }, h('button', { class: 'btn', onclick: openImportDialog }, '⬆ Cargar de Excel'),
         h('button', { class: 'btn primary', onclick: () => openProfileDialog(null) }, '+ Nuevo hermano')) : null),
-    FB_CONFIG && isAdmin() ? accountsPanel() : null,
+    FB_CONFIG && isElder() ? accountsPanel() : null,
     h('div', { class: 'card', style: { padding: '14px' } },
       chips,
       h('div', { class: 'row', style: { marginBottom: '10px' } }, filter,

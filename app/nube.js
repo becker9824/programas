@@ -8,7 +8,7 @@
 // Desde la 1.3 los datos van por partes (perfiles/, familias/, semanas/, config/ajustes) en vez de
 // un solo privado/estado (que tenía límite de 1 MB); privado/estado queda como copia de la 1.2.
 const nube = { user: null, cong: null, congData: null, me: null, acceso: '', listo: false, publico: null,
-  miembros: [], anuncios: [], contactos: new Map(), cuentas: [], cuentasIni: null, territorios: [], grupos: [], capitanes: [], capitanesHermanos: [], trabajos: [], asistencia: new Map(), eventos: [], visitas: [], salidas: [], publica: [], pastoreo: [], solicitudes: [], limpieza: null, ausencias: new Map(), confirmaciones: new Map(), vista: null, sent: {}, ultimoPub: '', registro: null, inicial: null, unsubMe: null, unsubDatos: [] };
+  miembros: [], pendientes: [], anuncios: [], contactos: new Map(), cuentas: [], cuentasIni: null, territorios: [], grupos: [], capitanes: [], capitanesHermanos: [], trabajos: [], asistencia: new Map(), eventos: [], visitas: [], salidas: [], publica: [], pastoreo: [], solicitudes: [], limpieza: null, ausencias: new Map(), confirmaciones: new Map(), vista: null, sent: {}, ultimoPub: '', registro: null, inicial: null, unsubMe: null, unsubDatos: [] };
 // Funciones que el coordinador puede dar a cada cuenta (el coordinador tiene todas)
 const PERMS = [
   ['programa', 'Programa VyM', 'Semanas, hermanos, familias y ajustes de la reunión'],
@@ -21,6 +21,9 @@ const PERMS = [
 ];
 // Cuentas de la congregación (solo el coordinador las ve: nube.miembros)
 const memberOfProfile = pid => nube.miembros.find(m => m.estado === 'activo' && m.perfil === pid);
+// Cuentas que esperan que un anciano las deje entrar (el coordinador ve todas; los ancianos, solo estas)
+const pendingAccounts = () => isAdmin() ? nube.miembros.filter(m => m.estado !== 'activo') : isElder() ? nube.pendientes : [];
+const inviteLink = code => WEB_URL + '?unirse=' + encodeURIComponent(code);
 async function memberUpdate(m, data, msg) {
   try { await F.updateDoc(congRef('miembros', m.id), data); if (msg) { toast(msg); logChange(msg); } }
   catch (e) { toast(errMsg(e)); render(); }
@@ -228,7 +231,7 @@ function watchAuth() {
     stopListening(); if (nube.unsubMe) { nube.unsubMe(); nube.unsubMe = null; }
     histCache = null; reportsCache = { key: '', docs: [] }; // lo leído con la cuenta anterior no se queda
     nube.consOk = false;
-    Object.assign(nube, { user, mesInforme: null, mesInformes: null, cong: null, congData: null, me: null, acceso: '', listo: false, miembros: [], anuncios: [],
+    Object.assign(nube, { user, mesInforme: null, mesInformes: null, cong: null, congData: null, me: null, acceso: '', listo: false, miembros: [], pendientes: [], anuncios: [],
       contactos: new Map(), cuentas: [], cuentasIni: null, territorios: [], grupos: [], capitanes: [], capitanesHermanos: [], trabajos: [], asistencia: new Map(), eventos: [], visitas: [], salidas: [], publica: [], pastoreo: [], solicitudes: [], limpieza: null, ausencias: new Map(), confirmaciones: new Map(), vista: null, publico: null, sent: {}, ultimoPub: '' });
     if (!user) return renderAuth();
     loadingScreen();
@@ -304,6 +307,9 @@ function enterCongregation(keep) {
     }));
   };
   listen('cong', congRef(), s => { nube.congData = s.data() || {}; return true; });
+  // Los demás ancianos ven solo las cuentas que esperan aprobación (para dejarlas entrar)
+  if (isElder() && !isAdmin()) listen('pendientes', F.query(F.collection(F.db, 'congregaciones', nube.cong, 'miembros'), F.where('estado', '==', 'pendiente')), s => {
+    nube.pendientes = s.docs.map(d => ({ id: d.id, ...d.data() })); return true; }, true);
   if (isAdmin()) listen('miembros', F.collection(F.db, 'congregaciones', nube.cong, 'miembros'), s => {
     nube.miembros = s.docs.map(d => ({ id: d.id, ...d.data() }));
     publishCaptains();

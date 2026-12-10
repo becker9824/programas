@@ -66,7 +66,8 @@ service cloud.firestore {
       match /miembros/{uid} {
         // La persona ve su propia ficha; el coordinador ve todas.
         allow get: if (signedIn() && me() == uid) || isAdmin(c);
-        allow list: if isAdmin(c);
+        // Los ancianos ven y dejan entrar (o no) las cuentas que esperan; no pueden dar funciones.
+        allow list: if isAdmin(c) || (isElder(c) && resource.data.estado == 'pendiente');
         // Registrarse: queda "pendiente", sin funciones, y debe dar el código correcto.
         // Quien creó la congregación entra directo como coordinador.
         allow create: if signedIn() && me() == uid
@@ -78,9 +79,12 @@ service cloud.firestore {
             || (request.resource.data.estado == 'activo' && request.resource.data.admin == true
               && get(/databases/$(db)/documents/congregaciones/$(c)).data.creador == me()));
         // Solo el coordinador aprueba, une al perfil o da funciones.
-        allow update: if isAdmin(c) && validPerms(request.resource.data);
+        allow update: if (isAdmin(c) && validPerms(request.resource.data))
+          || (isElder(c) && resource.data.estado == 'pendiente' && request.resource.data.estado == 'activo'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado', 'perfil']));
         // Cada quien puede eliminar su cuenta; el coordinador debe pasar antes su función a otro.
-        allow delete: if isAdmin(c) || (signedIn() && me() == uid && resource.data.admin != true);
+        allow delete: if isAdmin(c) || (signedIn() && me() == uid && resource.data.admin != true)
+          || (isElder(c) && resource.data.estado == 'pendiente');
       }
       // Constancia del consentimiento: cada quien la suya, con la hora del servidor. Nadie la borra,
       // porque demuestra que se aceptó; retirar el consentimiento la cambia a 'revocado'.

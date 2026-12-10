@@ -501,3 +501,27 @@ test('el coordinador puede hacer coordinador a otro; alguien de fuera no ve nada
   await assertFails(setDoc(doc(o, 'codigos', CODE), { cong: 'otra' }));
   await assertFails(getDoc(cdoc(o, 'perfiles', 'p1')));
 });
+
+test('los ancianos dejan entrar a las cuentas nuevas, pero no dan funciones', async () => {
+  const a = db('admin'), anc = db('anc');
+  await assertSucceeds(setDoc(cdoc(db('simple'), 'miembros', 'simple'), memberData()));
+  await assertSucceeds(updateDoc(cdoc(a, 'miembros', 'simple'), { estado: 'activo' }));
+  await assertSucceeds(setDoc(cdoc(db('anc'), 'miembros', 'anc'), memberData()));
+  await assertSucceeds(updateDoc(cdoc(a, 'miembros', 'anc'), { estado: 'activo', permisos: ['ancianos'] }));
+  for (const u of ['nuevo1', 'nuevo2', 'nuevo3']) await assertSucceeds(setDoc(cdoc(db(u), 'miembros', u), memberData()));
+  // Solo ven las que esperan
+  const q = query(collection(anc, 'congregaciones', C, 'miembros'), where('estado', '==', 'pendiente'));
+  await assertSucceeds(getDocs(q));
+  await assertFails(getDocs(collection(anc, 'congregaciones', C, 'miembros')));
+  await assertFails(getDocs(query(collection(db('simple'), 'congregaciones', C, 'miembros'), where('estado', '==', 'pendiente'))));
+  // Dejar entrar y unir al hermano, sí; dar funciones o hacer coordinador, no
+  await assertFails(updateDoc(cdoc(anc, 'miembros', 'nuevo1'), { estado: 'activo', permisos: ['programa'] }));
+  await assertFails(updateDoc(cdoc(anc, 'miembros', 'nuevo1'), { estado: 'activo', admin: true }));
+  await assertSucceeds(updateDoc(cdoc(anc, 'miembros', 'nuevo1'), { estado: 'activo', perfil: 'p1' }));
+  await assertFails(updateDoc(cdoc(anc, 'miembros', 'simple'), { perfil: 'p9' }));
+  await assertFails(updateDoc(cdoc(db('simple'), 'miembros', 'nuevo2'), { estado: 'activo' }));
+  // No dejar entrar (borrar la solicitud), solo si sigue esperando
+  await assertSucceeds(deleteDoc(cdoc(anc, 'miembros', 'nuevo2')));
+  await assertFails(deleteDoc(cdoc(anc, 'miembros', 'nuevo1')));
+  await assertFails(deleteDoc(cdoc(db('simple'), 'miembros', 'nuevo3')));
+});

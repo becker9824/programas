@@ -17,13 +17,38 @@ function screenMessage(msg) {
     h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => location.reload() }, 'Reintentar'), nube.user ? signOutBtn() : null)));
 }
 
-function renderAuth(tab = 'entrar', msg = '', withLink = false, em0 = '') {
+// Invitación: el enlace https://…/?unirse=CÓDIGO (lo comparten los ancianos) trae el código ya puesto
+function inviteCode() {
+  try {
+    const q = new URLSearchParams(location.search), c = (q.get('c') || q.get('unirse') || '').trim().toUpperCase();
+    if (c && /^[A-Z0-9]{4,12}$/.test(c)) localStorage.setItem('invitacion', c);
+    return localStorage.getItem('invitacion') || '';
+  } catch (e) { return ''; }
+}
+const forgetInvite = () => { try { localStorage.removeItem('invitacion'); } catch (e) {} };
+// Primera pantalla: dos botones grandes, nada más
+function renderWelcome() {
+  if (inviteCode()) return renderAuth('unirse');
+  screen(h('div', { class: 'auth-hero' }, logo(72), h('h2', null, 'Programas'),
+    h('p', null, 'La reunión, las asignaciones y la congregación, en un solo lugar.')),
+    h('div', { class: 'card auth-card welcome' },
+      h('button', { class: 'btn primary big-choice', onclick: () => renderAuth('entrar') }, h('span', { class: 'bc-ic' }, '🔑'),
+        h('span', null, h('strong', null, 'Ya tengo cuenta'), h('small', null, 'Entrar con mi correo'))),
+      h('button', { class: 'btn big-choice', onclick: () => renderAuth('unirse') }, h('span', { class: 'bc-ic' }, '🙋'),
+        h('span', null, h('strong', null, 'Soy nuevo'), h('small', null, 'Crear mi cuenta'))),
+      h('button', { class: 'linkbtn', onclick: () => renderAuth('crear') }, 'Soy el encargado y quiero registrar mi congregación'),
+      legalLinks()));
+}
+function renderAuth(tab = 'inicio', msg = '', withLink = false, em0 = '') {
+  if (tab === 'inicio') return renderWelcome();
+  const invite = tab === 'unirse' ? inviteCode() : '';
   const linkMode = tab === 'entrar' && withLink;
   const field = (label, el) => h('label', { class: 'field' }, label, el);
   const email = h('input', { type: 'email', autocomplete: 'email', placeholder: 'tu@correo.com', value: em0 || linkEmail() || '' });
-  const pass = h('input', { type: 'password', autocomplete: tab === 'entrar' ? 'current-password' : 'new-password',
-    placeholder: tab === 'entrar' ? '' : 'Al menos 6 caracteres' });
-  const code = h('input', { type: 'text', autocomplete: 'off', placeholder: 'Ej.: K7M3QX', style: { textTransform: 'uppercase' } });
+  // Al crear la cuenta la contraseña se ve (así no se equivocan al escribirla); el ojo la oculta
+  const pass = h('input', { type: tab === 'entrar' ? 'password' : 'text', autocomplete: tab === 'entrar' ? 'current-password' : 'new-password',
+    placeholder: tab === 'entrar' ? '' : 'Mínimo 6 letras o números' });
+  const code = h('input', { type: 'text', autocomplete: 'off', placeholder: 'Ej.: K7M3QX', style: { textTransform: 'uppercase' }, value: invite });
   const name = h('input', { type: 'text', autocomplete: 'name', placeholder: 'Nombre y apellido' });
   const congI = h('input', { type: 'text', placeholder: 'Ej.: Congregación Centro' });
   const err = h('div', { class: 'err' }, msg);
@@ -67,21 +92,23 @@ function renderAuth(tab = 'entrar', msg = '', withLink = false, em0 = '') {
   }
 
   const card = h('div', { class: 'card auth-card' },
-    h('div', { class: 'tabs' }, [['entrar', 'Entrar'], ['unirse', 'Crear cuenta'], ['crear', 'Nueva congregación']].map(([k, t]) =>
-      h('button', { class: k === tab ? 'on' : null, onclick: () => renderAuth(k) }, t))),
+    h('button', { class: 'linkbtn back', onclick: () => { if (invite) forgetInvite(); renderWelcome(); } }, '← Volver'),
+    h('h2', null, tab === 'entrar' ? '🔑 Entrar' : tab === 'unirse' ? '🙋 Crear mi cuenta' : '🏛️ Registrar mi congregación'),
     linkMode ? h('p', { class: 'muted small-text' }, 'Te mandamos un correo con un botón: al tocarlo, entras sin escribir tu contraseña.') : null,
-    tab === 'unirse' ? h('p', { class: 'muted small-text' }, 'Pide el código a un administrador de tu congregación. Tu cuenta quedará en espera hasta que te aprueben.') : null,
-    tab === 'crear' ? h('p', { class: 'muted small-text' }, 'Solo para el primer administrador. Después compartirás el código para que los demás creen su cuenta.') : null,
-    tab === 'unirse' ? field('Código de la congregación', code) : null,
+    tab === 'unirse' && invite ? h('div', { class: 'notice ok' }, '✅ Te invitaron a tu congregación. Solo escribe tus datos.') : null,
+    tab === 'unirse' ? h('ol', { class: 'steps' }, h('li', null, 'Escribe tu nombre, tu correo y una contraseña.'), h('li', null, 'Un anciano te deja entrar.'), h('li', null, '¡Listo! Ya ves tus asignaciones.')) : null,
+    tab === 'unirse' && !invite ? h('p', { class: 'muted small-text' }, 'Pide a un anciano el enlace de invitación o el código de la congregación.') : null,
+    tab === 'crear' ? h('p', { class: 'muted small-text' }, 'Solo para el primer encargado. Después compartirás el enlace de invitación para que los demás creen su cuenta.') : null,
     tab === 'crear' ? field('Nombre de la congregación', congI) : null,
-    tab !== 'entrar' ? field('Tu nombre', name) : null,
-    field('Correo', email), linkMode ? null : field('Contraseña', h('span', { class: 'pass-wrap' }, pass,
+    tab !== 'entrar' ? field('Tu nombre y apellido', name) : null,
+    field('Tu correo', email), linkMode ? null : field(tab === 'entrar' ? 'Tu contraseña' : 'Inventa una contraseña', h('span', { class: 'pass-wrap' }, pass,
       h('button', { type: 'button', class: 'pass-eye', title: 'Mostrar u ocultar la contraseña', 'aria-label': 'Mostrar u ocultar la contraseña', onclick: e => {
         e.preventDefault();
         const b = e.currentTarget, show = pass.type === 'password';
         pass.type = show ? 'text' : 'password';
         b.replaceChildren(icon(show ? 'eyeoff' : 'eye', 18));
-      } }, icon('eye', 18)))),
+      } }, icon(tab === 'entrar' ? 'eye' : 'eyeoff', 18)))),
+    tab === 'unirse' && !invite ? field('Código de la congregación', code) : null,
     tab !== 'entrar' ? boxes.el : null,
     err, btn,
     legalLinks(),
@@ -141,7 +168,7 @@ function renderLinkSent(em) {
       h('button', { class: 'btn primary', onclick: () => { err.textContent = receiveLink(paste.value) ? '' : errMsg({ code: 'enlace-malo' }); } }, 'Entrar'))] : null,
     err,
     h('div', { class: 'row' }, resend, h('button', { class: 'btn', onclick: () => renderAuth('entrar', '', false, em) }, '🔑 Usar mi contraseña'),
-      h('button', { class: 'linkbtn', onclick: () => renderAuth() }, 'Volver'))));
+      h('button', { class: 'linkbtn', onclick: () => renderAuth('entrar') }, 'Volver'))));
 }
 // Se abrió el enlace en otro equipo o navegador: se confirma el correo
 function renderLinkEmail(href) {
@@ -174,8 +201,9 @@ function renderLinkForApp(href) {
 
 // Con sesión iniciada pero sin congregación (o la quitaron)
 function renderJoin(msg = '') {
-  const code = h('input', { type: 'text', autocomplete: 'off', placeholder: 'Ej.: K7M3QX', style: { textTransform: 'uppercase' } });
-  const name = h('input', { type: 'text', autocomplete: 'name', placeholder: 'Nombre y apellido' });
+  const invite = inviteCode();
+  const code = h('input', { type: 'text', autocomplete: 'off', placeholder: 'Ej.: K7M3QX', style: { textTransform: 'uppercase' }, value: invite });
+  const name = h('input', { type: 'text', autocomplete: 'name', placeholder: 'Nombre y apellido', value: (nube.registro && nube.registro.nombre) || '' });
   const err = h('div', { class: 'err' }, msg);
   const btn = h('button', { class: 'btn primary', onclick: async () => {
     if (!squash(name.value)) return err.textContent = 'Escribe tu nombre.';
@@ -185,16 +213,21 @@ function renderJoin(msg = '') {
   } }, 'Unirme');
   screen(h('div', { class: 'card auth-card' },
     h('h2', null, 'Unirte a una congregación'),
-    h('p', { class: 'muted' }, `Entraste como ${nube.user.email}. Escribe el código que te dio un administrador.`),
-    h('label', { class: 'field' }, 'Código de la congregación', code),
-    h('label', { class: 'field' }, 'Tu nombre', name),
+    h('p', { class: 'muted' }, `Entraste como ${nube.user.email}.` + (invite ? ' Ya tienes la invitación: solo escribe tu nombre.' : ' Escribe el código que te dio un anciano.')),
+    invite ? null : h('label', { class: 'field' }, 'Código de la congregación', code),
+    h('label', { class: 'field' }, 'Tu nombre y apellido', name),
     err, h('div', { class: 'row' }, btn, signOutBtn())));
 }
 
 function renderWaiting() {
+  forgetInvite();
+  const msg = `Hola, soy ${nube.me.nombre}. Ya creé mi cuenta en la app Programas de la congregación (con el correo ${nube.user.email}). ¿Me dejas entrar, por favor? 🙏`;
   screen(h('div', { class: 'card auth-card' },
-    h('h2', null, '⏳ Esperando aprobación'),
-    h('p', null, `Hola, ${nube.me.nombre}. Tu cuenta ya está creada y un administrador de la congregación tiene que aprobarla.`),
-    h('p', { class: 'muted' }, 'Esta pantalla cambiará sola en cuanto te aprueben. Puedes cerrar la app y volver más tarde.'),
+    h('h2', null, '✅ ¡Tu cuenta ya está creada!'),
+    h('p', null, `Hola, ${nube.me.nombre}. Solo falta que un anciano te deje entrar.`),
+    h('ol', { class: 'steps' }, h('li', { class: 'done' }, 'Creaste tu cuenta.'), h('li', null, 'Un anciano te deja entrar.'), h('li', null, '¡Listo! Esta pantalla cambia sola.')),
+    h('a', { class: 'btn primary big-choice', style: { textDecoration: 'none' }, href: 'https://wa.me/?text=' + encodeURIComponent(msg), target: '_blank', rel: 'noopener' },
+      h('span', { class: 'bc-ic' }, '📲'), h('span', null, h('strong', null, 'Avisar a un anciano'), h('small', null, 'Le mando un mensaje por WhatsApp'))),
+    h('p', { class: 'muted small-text' }, 'Puedes cerrar la app y volver más tarde: en cuanto te dejen entrar, verás todo.'),
     h('div', { class: 'row' }, signOutBtn())));
 }
