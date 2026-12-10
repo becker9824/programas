@@ -371,6 +371,7 @@ function mecGet(p, mtg, key) {
   return l ? l[0][l[1]] || null : ((p.mec || {})[mtg] || {})[key] || null;
 }
 function mecSet(p, mtg, key, pid) {
+  if (typeof noteLateChange === 'function') noteLateChange(p, mecGet(p, mtg, key), pid, mecDate(p, mtg));
   const l = mecLinked(p, mtg, key);
   if (l) { l[0][l[1]] = pid; if (mtg === 'entre' && key === 'presidente') presidentPrayer(p, pid); return; }
   p.mec = p.mec || {}; p.mec[mtg] = p.mec[mtg] || {}; p.mec[mtg][key] = pid;

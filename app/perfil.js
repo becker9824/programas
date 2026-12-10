@@ -2,6 +2,50 @@
 // Se carga en orden desde index.html (scripts normales: comparten variables y funciones).
 
 // ---------- diálogo de perfil ----------
+// Se anota en la semana (p.tarde) cuando se quita a alguien de su asignación 7 días o menos antes de la reunión
+function noteLateChange(p, old, pid, day = meetingDate(p)) {
+  if (!old || old === pid || String(old).startsWith(SC_ID) || !profById(old)) return;
+  const days = daysBetween(todayISO(), day);
+  if (days < 0 || days > 7) return;
+  p.tarde = [...(p.tarde || []), { id: old, d: todayISO() }].slice(-40);
+}
+// ---------- resumen de sus asignaciones del último año (solo Programa VyM) ----------
+// Solo hechos que la app ya tiene: cuántas y de qué tipo, cuántas confirmó y cuántas veces hubo que
+// cambiarlo a última hora (p.tarde, se anota desde la 1.55.0). Sin calificaciones ni comparaciones.
+function assignmentKind(r, slot) {
+  if (r.kind === 'prayer') return 'Oraciones';
+  if (r.kind === 'chair') return isAux(slot) ? 'Consejero de la sala auxiliar' : 'Presidente';
+  if (r.helper === 'Lector') return baseSlot(slot) === 'b' ? 'Lector del estudio' : 'Conductor del estudio';
+  if (baseSlot(slot) === 'b') return 'Ayudante';
+  if (hasCounsel(r)) return 'Estudiante';
+  return 'Discursos y otras partes';
+}
+function assignmentSummary(pid) {
+  const today = todayISO(), from = addDays(today, -365);
+  const kinds = new Map(); let total = 0, asked = 0, confirmed = 0, late = 0;
+  const count = (k, key) => { kinds.set(k, (kinds.get(k) || 0) + 1); total++; if (FB_CONFIG && key) { asked++; if (confirmedOn(pid, key)) confirmed++; } };
+  for (const q of state.programs) {
+    const d = meetingDate(q);
+    for (const t of q.tarde || []) if (t.id === pid && t.d >= from && t.d <= today) late++;
+    if (d < from || d > today) continue;
+    for (const x of slotsOf(q)) if (x.pid === pid) count(assignmentKind(x.row, x.slot), `${q.id}|${x.row.id}|${x.slot}`);
+    for (const [mtg] of MEETINGS) for (const m of MEC) if (mecGet(q, mtg, m.key) === pid && !mecLinked(q, mtg, m.key)) count('Mecánicas (micrófonos, acomodador, audio…)', `${q.id}|mec|${mtg}|${m.key}`);
+  }
+  return { total, kinds: [...kinds].sort((a, b) => b[1] - a[1]), asked, confirmed, late };
+}
+function summaryBox(pid) {
+  const s = assignmentSummary(pid);
+  return h('div', { class: 'card resumen-asig' },
+    h('div', { class: 'row spread' }, h('strong', null, '📋 Su último año'), h('span', { class: 'small-text muted' }, '🔒 Solo lo ve quien hace los programas')),
+    s.total ? [
+      h('div', { class: 'ra-total' }, `${s.total} ${s.total === 1 ? 'asignación' : 'asignaciones'} en los últimos 12 meses`),
+      h('div', { class: 'ra-kinds' }, s.kinds.map(([k, n]) => h('span', null, `${k}: ${n}`))),
+      s.asked ? h('div', { class: 'small-text' }, `✔ Confirmó que recibió ${s.confirmed} de ${s.asked}`) : null]
+      : h('div', { class: 'small-text muted' }, 'No ha tenido asignaciones en los últimos 12 meses.'),
+    h('div', { class: 'small-text' }, s.late ? `↻ Hubo que cambiarlo a última hora ${s.late} ${s.late === 1 ? 'vez' : 'veces'}` : '↻ No hubo que cambiarlo a última hora'),
+    h('div', { class: 'small-text muted' }, 'Los cambios a última hora se cuentan desde diciembre de 2026.'));
+}
+
 function openProfileDialog(prof, opts = {}) {
   let saved = false;
   const nameI = h('input', { type: 'text', value: prof ? prof.name : (opts.name || ''), placeholder: 'Nombre y apellido' });
@@ -188,6 +232,7 @@ function openProfileDialog(prof, opts = {}) {
       accountField ? h('div', { class: 'dlg-sec' }, 'Cuenta en la app') : null,
       accountField,
       err,
+      prof && (!FB_CONFIG || can('programa')) ? summaryBox(prof.id) : null,
       prof ? h('div', { class: 'hist' },
         h('strong', null, `Historial (${hist.length})`),
         hist.length ? hist.map(({ q, x }) => h('div', null, h('span', null, roleLabel(x.row, x.slot)), h('span', { class: 'muted' }, fmtShort(q.date))))

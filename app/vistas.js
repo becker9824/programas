@@ -515,6 +515,7 @@ function renderEditor(p) {
   }
 
   function assign(row, slot, pid) {
+    noteLateChange(p, row[slot], pid);
     row[slot] = pid;
     const prayer = row.kind === 'chair' && row.intro && slot === 'a' ? presidentPrayer(p, pid) : null;
     save();

@@ -834,3 +834,9 @@ a.btn { text-decoration: none; }
 .steps li.done::before { content: '✓'; background: #16a34a; color: #fff; }
 .pending-row { gap: 10px; }
 .pending-row .btn.primary { font-size: 16px; }
+
+/* Resumen del último año en la ficha del hermano */
+.resumen-asig { padding: 12px 14px; margin: 12px 0 4px; display: grid; gap: 6px; box-shadow: none; background: var(--surface-2); }
+.resumen-asig .ra-total { font-weight: 600; }
+.resumen-asig .ra-kinds { display: flex; flex-wrap: wrap; gap: 6px; }
+.resumen-asig .ra-kinds span { font-size: 13px; padding: 2px 8px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); }
