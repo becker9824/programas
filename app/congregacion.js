@@ -702,8 +702,13 @@ function renderCalendar() {
 function adjustForVisit(p) {
   const r = p.rows.find(x => x.helper === 'Lector' || /estudio b[ií]blico de la congregaci/i.test(x.title || ''));
   if (!r) return toast('No encontré el estudio bíblico de esta semana.');
-  if (!confirm('Se cambia el estudio bíblico de la congregación por el discurso de servicio del superintendente de circuito (30 min). ¿Continuar?')) return false;
+  // Si la visita ya tiene su reunión de entre semana (normalmente el martes), la semana pasa a ese día
+  const v = (nube.visitas || []).find(x => x.desde <= addDays(p.date, 6) && (x.hasta || x.desde) >= p.date);
+  const m = v && (v.reuniones || []).find(x => x.tipo === 'congregacion' && x.dia >= p.date && x.dia <= addDays(p.date, 6));
+  const day = m ? daysBetween(p.date, m.dia) : null, moved = day != null && day !== (p.meetingDay != null ? p.meetingDay : state.settings.meetingDay);
+  if (!confirm('Se cambia el estudio bíblico de la congregación por el discurso de servicio del superintendente de circuito (30 min)' + (moved ? ` y la reunión pasa al ${WEEKDAYS[day].toLowerCase()}` : '') + '. ¿Continuar?')) return false;
   Object.assign(r, { title: 'Discurso de servicio del superintendente de circuito', min: 30, helper: null, a: null, b: null, detail: '', men: true });
+  if (moved) p.meetingDay = day;
   save(); logChange(`Ajustó la semana ${p.title} para la visita del superintendente de circuito`);
   return true;
 }

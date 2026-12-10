@@ -140,6 +140,21 @@ test('anuncios: los publica cualquier anciano; los publicadores solo ven los com
   await assertSucceeds(deleteDoc(cdoc(db('secre'), 'anuncios', 'a1')));
 });
 
+test('visita del superintendente: la preparan los ancianos y la ven todos', async () => {
+  const v = { sc: 'Juan Pérez', esposa: 'Ana', desde: '2027-02-09', hasta: '2027-02-14', reuniones: [{ dia: '2027-02-09', hora: '19:00', tipo: 'congregacion', lugar: 'Salón', nota: '' }],
+    comidas: [{ dia: '2027-02-10', tipo: 'comida', quien: 'Familia Ríos', hora: '', lugar: '' }], salidas: [], predicacion: '', territorios: '', notas: '' };
+  await assertSucceeds(setDoc(cdoc(db('secre'), 'visitas', 'v1'), v));
+  await assertSucceeds(setDoc(cdoc(db('prog'), 'visitas', 'v1'), { ...v, notas: 'Hospedaje con la familia Vega' }));
+  await assertFails(setDoc(cdoc(db('pub'), 'visitas', 'v2'), v));                 // un publicador no la prepara
+  await assertFails(setDoc(cdoc(db('secre'), 'visitas', 'v2'), { ...v, sc: '' }));  // sin nombre, no
+  await assertFails(setDoc(cdoc(db('secre'), 'visitas', 'v2'), { ...v, desde: 'martes' }));
+  await assertFails(setDoc(cdoc(db('secre'), 'visitas', 'v2'), { ...v, extra: 1 }));
+  await assertSucceeds(getDoc(cdoc(db('pub'), 'visitas', 'v1')));                  // todos la ven
+  await assertFails(getDoc(cdoc(db('otro'), 'visitas', 'v1')));
+  await assertFails(deleteDoc(cdoc(db('pub'), 'visitas', 'v1')));
+  await assertSucceeds(deleteDoc(cdoc(db('secre'), 'visitas', 'v1')));
+});
+
 test('Solo Servicio: salidas, turnos y territorios; desactivable por el coordinador', async () => {
   const c = d => doc(d, 'congregaciones', C);
   const sal = { dia: 5, hora: '09:30', lugar: 'Salón', dirige: '', grupo: '', notas: '', tipo: 'Casa en casa', territorio: '', fecha: '' };

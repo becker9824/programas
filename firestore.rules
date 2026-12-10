@@ -252,6 +252,23 @@ service cloud.firestore {
           && request.resource.data.titulo is string && request.resource.data.titulo.size() <= 120
           && request.resource.data.notas is string && request.resource.data.notas.size() <= 1000;
       }
+      // Visita del superintendente: visitas/{id del evento}. La ven todos; la preparan los ancianos.
+      match /visitas/{id} {
+        allow read: if isActive(c);
+        allow delete: if isElder(c);
+        allow create, update: if isElder(c)
+          && only(['sc', 'esposa', 'desde', 'hasta', 'reuniones', 'comidas', 'salidas', 'predicacion', 'territorios', 'notas'])
+          && request.resource.data.sc is string && request.resource.data.sc.size() > 0 && request.resource.data.sc.size() <= 80
+          && request.resource.data.esposa is string && request.resource.data.esposa.size() <= 80
+          && request.resource.data.desde is string && request.resource.data.desde.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+          && request.resource.data.hasta is string && request.resource.data.hasta.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+          && request.resource.data.reuniones is list && request.resource.data.reuniones.size() <= 20
+          && request.resource.data.comidas is list && request.resource.data.comidas.size() <= 60
+          && request.resource.data.salidas is list && request.resource.data.salidas.size() <= 40
+          && request.resource.data.predicacion is string && request.resource.data.predicacion.size() <= 2000
+          && request.resource.data.territorios is string && request.resource.data.territorios.size() <= 2000
+          && request.resource.data.notas is string && request.resource.data.notas.size() <= 2000;
+      }
       match /salidas/{id} {
         allow read: if isActive(c);
         allow delete: if canPreach(c);

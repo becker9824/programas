@@ -76,6 +76,8 @@ function navItems(all = false) {
   if (can('secretario')) items.push(['report', 'Informes']);
   else if (reportsByMembers()) items.push(['report', 'Informe']);
   items.push(['anuncios', 'Anuncios', unreadAnnouncements()], ['calendario', 'Calendario'], ['arreglos', 'Arreglos']);
+  // Visita del superintendente: los ancianos siempre (para prepararla); los demás, cuando hay una por venir
+  if (isElder() || nextVisit()) items.push(['visita', 'Visita del SC']);
   if (can('cuentas')) items.push(['cuentas', 'Cuentas']);
   if (isAdmin()) items.push(['privacidad', 'Privacidad']);
   items.push(['territorios', 'Territorios']);
@@ -127,7 +129,7 @@ function slideInk(bar, target, inner) {
 const NAV_GROUPS = [
   ['g-asignaciones', 'Asignaciones', 'list', ['list', 'mecanicas', 'finsemana']],
   ['g-servicio', 'Servicio', 'territorios', ['territorios', 'grupos', 'pastoreo']],
-  ['g-arreglos', 'Arreglos', 'arreglos', ['arreglos', 'calendario', 'anuncios', 'pantalla']],
+  ['g-arreglos', 'Arreglos', 'arreglos', ['arreglos', 'calendario', 'visita', 'anuncios', 'pantalla']],
   ['g-secretario', 'Secretario', 'report', ['report', 'people', 'families', 'asistencia', 'estadisticas', 'historial']],
   ['g-admin', 'Administración', 'settings', ['cuentas', 'privacidad', 'settings']],
 ];
@@ -227,6 +229,7 @@ function render() {
   if (view.name === 'grupos') return app.replaceChildren(renderGroups());
   if (view.name === 'asistencia') return app.replaceChildren(renderAttendance());
   if (view.name === 'calendario') return app.replaceChildren(renderCalendar());
+  if (view.name === 'visita') return app.replaceChildren(renderVisit());
   if (view.name === 'arreglos') return app.replaceChildren(renderArrangements());
   if (view.name === 'pastoreo') return app.replaceChildren(renderShepherding());
   if (view.name === 'estadisticas') return app.replaceChildren(renderStats());

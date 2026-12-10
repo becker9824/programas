@@ -111,6 +111,7 @@ const ICONS = {
   people: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
   families: '<circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5"/><path d="M16 14.5c3 0 6 1.5 6 4.5"/>',
   users: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  visita: '<path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/>',
   calendario: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17h2"/>',
   arreglos: '<path d="M9 4h6a1 1 0 011 1v2H8V5a1 1 0 011-1z"/><rect x="5" y="6" width="14" height="15" rx="2"/><path d="M9 12l2 2 4-4"/>',
   historial: '<path d="M3 12a9 9 0 103-6.7"/><path d="M3 4v4h4"/><path d="M12 8v4l3 2"/>',
@@ -196,7 +197,8 @@ function weekLabel(monday) {
   const month = d => d.toLocaleDateString('es', { month: 'long' });
   return a.getMonth() === b.getMonth() ? `${a.getDate()}-${b.getDate()} de ${month(a)}` : `${a.getDate()} de ${month(a)} a ${b.getDate()} de ${month(b)}`;
 }
-const meetingDate = p => addDays(p.date, state.settings.meetingDay);
+// Una semana puede tener su propio día (por ejemplo, la visita del superintendente: martes)
+const meetingDate = p => addDays(p.date, p.meetingDay != null ? p.meetingDay : state.settings.meetingDay);
 const fmtMeeting = p => capFirst(toDate(meetingDate(p)).toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
 function fmtTime(m) { const h24 = Math.floor(m / 60) % 24; return `${((h24 + 11) % 12) + 1}:${pad(m % 60)}`; }
 

@@ -252,6 +252,9 @@ function renderHome() {
     const bal = nube.cuentas.filter(m => m.fecha >= ini.fecha).reduce((a, m) => { const d = effect(m); return a + d.caja + d.banco; }, ini.caja + ini.banco);
     tiles.push(tile('cuentas', 'Cuentas', money(bal), 'Saldo total (efectivo y banco)', () => go({ name: 'cuentas' })));
   }
+  const nv = nextVisit();
+  if (nv && nv.desde <= addDays(today, 30)) tiles.push(tile('visita', nv.desde <= today ? 'Visita del superintendente: esta semana' : 'Visita del superintendente',
+    visitRange(nv), visitCouple(nv), () => go({ name: 'visita' })));
   const nextEv = nube.eventos.filter(e => (e.hasta || e.desde) >= today).sort((a, b) => a.desde.localeCompare(b.desde))[0];
   if (nextEv) tiles.push(tile('calendario', 'Próximo evento', evTitle(nextEv), fmtRange(nextEv), () => go({ name: 'calendario' })));
   const cleaningGroup = cleaningOf(mondayOf(today));

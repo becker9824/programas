@@ -158,7 +158,16 @@ function setSync(text, warn = false) {
 
 // Semana de jw.org a la que le faltan las oraciones (se bajó antes del arreglo de 2027): se vuelve a leer
 // y se le pasan las asignaciones que ya tenía, fila por fila.
-const brokenWeek = p => p.source === 'jw' && !p.rows.some(r => r.kind === 'prayer');
+// También la que tiene oración (agregada a mano o la de conclusión) pero no “Palabras de introducción”: ahí va el presidente.
+const hasIntro = p => p.rows.some(r => r.kind === 'chair' && r.intro);
+const brokenWeek = p => p.source === 'jw' && (!p.rows.some(r => r.kind === 'prayer') || !hasIntro(p));
+// Si jw.org no responde, al menos se pone la fila del presidente al inicio (después de la primera oración)
+function addIntro(p) {
+  if (hasIntro(p)) return false;
+  const i = p.rows.findIndex(r => r.kind === 'prayer' && !r.section);
+  p.rows.splice(i < 0 ? 0 : i + 1, 0, newRow('chair', { title: 'Palabras de introducción', min: 1, intro: true }));
+  return true;
+}
 function mergeRows(oldRows, newRows) {
   const used = new Set();
   const same = (o, n) => o.kind === n.kind && (o.kind === 'part' ? (o.num != null && o.num === n.num) || norm(o.title) === norm(n.title) : norm(o.title || '') === norm(n.title || ''));
@@ -180,9 +189,9 @@ async function repairWeeks(from) {
   for (const p of state.programs.filter(q => q.date >= from && brokenWeek(q))) {
     try {
       const g = await fetchGuide(p.date);
-      if (!g || !g.rows.some(r => r.kind === 'prayer')) continue;
-      p.rows = mergeRows(p.rows, g.rows); if (!p.reading) p.reading = g.reading; n++;
+      if (g && g.rows.some(r => r.kind === 'prayer')) { p.rows = mergeRows(p.rows, g.rows); if (!p.reading) p.reading = g.reading; n++; continue; }
     } catch (e) {}
+    if (addIntro(p)) n++;
   }
   return n;
 }
@@ -193,6 +202,7 @@ async function syncGuides(manual) {
   setSync('Buscando guías en jw.org…');
   if (manual) serverOK = null;
   if (!await serverAvailable()) {
+    if (state.programs.filter(p => p.date >= addDays(mondayOf(todayISO()), -7) && brokenWeek(p)).map(addIntro).some(Boolean)) save();
     syncing = false;
     setSync(location.protocol === 'https:'
       ? (JW_PROXY ? 'No se pudo conectar con jw.org. Revisa tu internet y vuelve a intentar.'

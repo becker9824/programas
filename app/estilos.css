@@ -792,3 +792,26 @@ a.btn { text-decoration: none; }
 .facil .tile-s { font-size: 14px; }
 .facil .btn { min-height: 46px; }
 .facil .vweek .vnames .yo { font-size: 1.1em; }
+
+/* ---------- visita del superintendente (visita.js) ---------- */
+.visit-card { padding: 0; overflow: hidden; margin-top: 14px; }
+.visit-card > :not(.visit-head) { margin-left: 18px; margin-right: 18px; }
+.visit-head { background: linear-gradient(135deg, #1d4ed8, #3b82f6); color: #fff; padding: 20px 18px; }
+.visit-kicker { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; opacity: .85; font-weight: 600; }
+.visit-names { font-size: 22px; font-weight: 800; margin: 4px 0; }
+.visit-dates { font-size: 15px; opacity: .95; }
+.visit-body { padding-bottom: 16px; }
+.visit-day { padding: 10px 0; border-top: 1px solid var(--border); }
+.visit-day-t { font-weight: 700; margin-bottom: 6px; }
+.visit-item { display: grid; grid-template-columns: 64px 1fr; gap: 8px; padding: 4px 0; }
+.visit-h { color: var(--accent); font-weight: 700; font-size: 14px; }
+.visit-sec { font-size: 15px; margin: 14px 0 4px; color: var(--accent); }
+.visit-text { white-space: pre-wrap; margin: 0; }
+.visit-dlg .v-sec { border-top: 1px solid var(--border); padding-top: 10px; margin-top: 12px; }
+.visit-dlg .v-sec h4 { margin: 0 0 6px; }
+.visit-dlg .v-rows { display: grid; gap: 8px; margin-bottom: 8px; }
+.visit-dlg .v-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.visit-dlg .v-row select, .visit-dlg .v-row input { flex: 1 1 120px; min-width: 0; }
+.visit-dlg .v-row .v-hora { flex: 0 0 110px; }
+.visit-dlg .v-meal-day { display: grid; gap: 6px; margin-bottom: 10px; }
+.visit-dlg .v-meal-l { flex: 0 0 72px; font-size: 14px; color: var(--muted); }

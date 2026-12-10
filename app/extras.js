@@ -23,7 +23,7 @@ function guideSteps() {
 // Color de cada paso (según su ícono) y la sección donde está, para la etiqueta “Lo encuentras en…”
 const GUIDE_LOOK = {
   inicio: ['#2563eb', '#60a5fa'], people: ['#7c3aed', '#a78bfa'], list: ['#0f766e', '#2dd4bf'], mecanicas: ['#c2410c', '#fb923c'],
-  report: ['#15803d', '#4ade80'], territorios: ['#047857', '#34d399'], calendario: ['#be185d', '#f472b6'],
+  report: ['#15803d', '#4ade80'], territorios: ['#047857', '#34d399'], calendario: ['#be185d', '#f472b6'], visita: ['#1d4ed8', '#93c5fd'],
 };
 const GUIDE_WHERE = { people: 'Hermanos', list: 'Semanas', mecanicas: 'Mecánicas', territorios: 'Territorios', calendario: 'Calendario' };
 function openGuide() {
