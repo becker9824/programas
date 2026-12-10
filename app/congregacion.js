@@ -709,22 +709,30 @@ const scRow = p => p.rows.find(r => /superintendente de circuito/i.test(r.title 
 const visitMidDone = p => !!scRow(p);
 const visitFinDone = p => !!(p.fin && p.fin.visita);
 const visitAdjusted = p => visitMidDone(p) && visitFinDone(p) && !visitNamesMissing(p);
-// Su nombre (el que escribió el anciano en la visita) en su discurso de entre semana y en el del fin de semana
+// Su nombre (el que escribió el anciano en la visita) en su discurso de entre semana, en la oración final
+// (después de su discurso) y en el discurso del fin de semana. Solo se pone donde está vacío o había otro superintendente;
+// al ajustar la semana (force) la oración final se le da a él aunque la tuviera otro hermano.
 const scName = p => { const v = visitOfWeek(p); return v && squash(v.sc || ''); };
-const visitNamesMissing = p => { const n = scName(p), r = scRow(p);
-  return !!n && ((r && r.a !== SC_ID + n && (!r.a || String(r.a).startsWith(SC_ID))) || (visitFinDone(p) && p.fin.orador !== n && (!p.fin.orador || p.fin.orador === SC_CONG || !p.fin.oradorId && p.fin.cong === SC_CONG))); };
-function fillVisitNames(p, n = scName(p)) {
+const scPrayer = p => { const r = scRow(p); return r ? p.rows.slice(p.rows.indexOf(r) + 1).filter(x => x.kind === 'prayer').pop() : null; };
+const scFree = (r, n) => r && r.a !== SC_ID + n && (!r.a || String(r.a).startsWith(SC_ID));
+function fillVisitNames(p, n = scName(p), dry = false, force = false) {
   if (!n) return false;
-  let changed = false; const r = scRow(p);
-  if (r && r.a !== SC_ID + n && (!r.a || String(r.a).startsWith(SC_ID))) { r.a = SC_ID + n; changed = true; }
-  if (visitFinDone(p) && p.fin.cong === SC_CONG && !p.fin.oradorId && p.fin.orador !== n) { p.fin.orador = n; changed = true; }
+  let changed = false;
+  const pr = scPrayer(p);
+  for (const r of [scRow(p), pr]) if (scFree(r, n) || (force && r === pr && r && r.a !== SC_ID + n)) { if (!dry) { r.a = SC_ID + n; if (r === pr) r.xa = null; } changed = true; }
+  if (visitFinDone(p) && p.fin.cong === SC_CONG && !p.fin.oradorId && p.fin.orador !== n) { if (!dry) p.fin.orador = n; changed = true; }
   return changed;
 }
+const visitNamesMissing = p => fillVisitNames(p, scName(p), true, true);
+// Quién tenía la oración final antes de dársela al superintendente
+const scPrayerOther = p => { const pr = scPrayer(p), n = scName(p); return n && pr && pr.a && pr.a !== SC_ID + n ? progNameById(pr.a) : ''; };
 function adjustForVisit(p) {
   const r = visitMidDone(p) ? null : p.rows.find(x => x.helper === 'Lector' || /estudio b[ií]blico de la congregaci/i.test(x.title || ''));
   const doFin = !visitFinDone(p);
   if (!r && !doFin) {
-    if (fillVisitNames(p)) { save(); toast(`Listo: ${scName(p)} quedó en sus discursos`); return true; }
+    const otherP = scPrayerOther(p);
+    if (otherP && !confirm(`${scName(p)} hará la oración final (se quita a ${otherP}). ¿Continuar?`)) return;
+    if (fillVisitNames(p, scName(p), false, true)) { save(); toast(`Listo: ${scName(p)} quedó en sus discursos y en la oración final`); return true; }
     return toast('Esta semana ya está lista para la visita.');
   }
   // Si la visita ya tiene su reunión de entre semana (normalmente el martes), la semana pasa a ese día
@@ -732,15 +740,18 @@ function adjustForVisit(p) {
   const m = v && (v.reuniones || []).find(x => x.tipo === 'congregacion' && x.dia >= p.date && x.dia <= addDays(p.date, 6));
   const day = m ? daysBetween(p.date, m.dia) : null, moved = day != null && day !== (p.meetingDay != null ? p.meetingDay : state.settings.meetingDay);
   const f = p.fin || {}, other = doFin && f.orador && !f.visita ? f.orador : '';
+  const n = (v && squash(v.sc || '')) || '', anchor = r || scRow(p), pr = anchor ? p.rows.slice(p.rows.indexOf(anchor) + 1).filter(x => x.kind === 'prayer').pop() : null;
+  const otherP = n && pr && pr.a && pr.a !== SC_ID + n ? progNameById(pr.a) : '';
   const parts = [
     r ? 'el estudio bíblico de la congregación se cambia por el discurso de servicio del superintendente (30 min)' : null,
     moved ? `la reunión de entre semana pasa al ${WEEKDAYS[day].toLowerCase()}` : null,
+    n && pr ? `${n} hace la oración final` + (otherP ? ` (se quita a ${otherP})` : '') : null,
     doFin ? 'el fin de semana él da el discurso público y, después de La Atalaya (30 min), su discurso final' + (other ? ` (se quita a ${other} como orador)` : '') : null].filter(Boolean);
   if (!confirm('Para la visita del superintendente de circuito: ' + parts.join('; ') + '. ¿Continuar?')) return;
   if (r) Object.assign(r, { title: 'Discurso de servicio del superintendente de circuito', min: 30, helper: null, a: null, b: null, detail: '', men: true });
   if (moved) p.meetingDay = day;
   if (doFin) p.fin = { ...f, orador: (v && v.sc) || SC_CONG, oradorId: null, cong: SC_CONG, tema: '', bosquejo: '', oradorTel: '', notas: SC_FINAL, visita: true };
-  fillVisitNames(p);
+  fillVisitNames(p, scName(p), false, true);
   save(); logChange(`Ajustó la semana ${p.title} para la visita del superintendente de circuito`);
   return true;
 }
