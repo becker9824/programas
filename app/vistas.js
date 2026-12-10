@@ -769,7 +769,7 @@ function renderEditor(p) {
         awayWarning(p),
         weekEvents(p).length ? h('div', { class: 'ev-banner' }, weekEvents(p).map(e => h('div', { class: 'row spread' },
           h('span', null, eventChip(e), ' ', h('span', { class: 'small-text muted' }, fmtRange(e) + (e.notas ? ' · ' + e.notas : ''))),
-          e.tipo === 'visita' ? h('button', { class: 'btn small', onclick: () => { if (adjustForVisit(p)) build(); } }, 'Ajustar el programa para la visita') : null))) : null,
+          e.tipo === 'visita' && !visitAdjusted(p) ? h('button', { class: 'btn small', onclick: () => { if (adjustForVisit(p)) build(); } }, 'Ajustar el programa para la visita') : null))) : null,
         metaBox,
         suggestBar,
         body,

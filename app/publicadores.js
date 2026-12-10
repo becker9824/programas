@@ -70,7 +70,8 @@ function publicWeekCard(w, open) {
     body.push(h('div', { class: 'psec', style: { '--sec': 'var(--sec-none)' } }, h('i'), 'Reunión del fin de semana'));
     body.push(h('div', { class: 'vrow' }, h('span', { class: 'ptime small-text' }, capFirst(toDate(w.fin.day).toLocaleDateString('es', { weekday: 'short' }))),
       h('div', null, h('div', { class: 'pt' }, 'Discurso público', w.fin.tema ? `: ${w.fin.tema}` : ''),
-        h('div', { class: 'vnames' }, h('span', { class: w.fin.oradorId === pid ? 'yo' : null }, `Orador: ${w.fin.orador || '—'}${w.fin.cong ? ' (' + w.fin.cong + ')' : ''}`)))));
+        h('div', { class: 'vnames' }, h('span', { class: w.fin.oradorId === pid ? 'yo' : null }, `Orador: ${w.fin.orador || '—'}${w.fin.cong ? ' (' + w.fin.cong + ')' : ''}`)),
+        w.fin.cong === SC_CONG ? h('div', { class: 'small-text muted' }, SC_FINAL) : null)));
   }
   if ((w.mec || []).length) {
     body.push(h('div', { class: 'psec', style: { '--sec': 'var(--sec-none)' } }, h('i'), 'Asignaciones mecánicas'));

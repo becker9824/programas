@@ -108,13 +108,14 @@ function renderAuth(tab = 'inicio', msg = '', withLink = false, em0 = '') {
         pass.type = show ? 'text' : 'password';
         b.replaceChildren(icon(show ? 'eyeoff' : 'eye', 18));
       } }, icon(tab === 'entrar' ? 'eye' : 'eyeoff', 18)))),
-    tab === 'unirse' && !invite ? field('Código de la congregación', code) : null,
+    tab === 'unirse' && (!invite || msg) ? field('Código de la congregación', code) : null,
     tab !== 'entrar' ? boxes.el : null,
     err, btn,
     legalLinks(),
     tab === 'entrar' ? h('button', { class: 'linkbtn', onclick: () => renderAuth('entrar', '', !withLink, email.value.trim()) },
       withLink ? '🔑 Entrar con mi contraseña' : '📧 Entrar sin contraseña (te mando un enlace)') : null,
-    tab === 'entrar' ? h('button', { class: 'linkbtn', onclick: forgot }, '¿Olvidaste tu contraseña?') : null);
+    tab === 'entrar' ? h('button', { class: 'linkbtn', onclick: forgot }, '¿Olvidaste tu contraseña?') : null,
+    tab === 'unirse' ? h('button', { class: 'linkbtn', onclick: () => renderAuth('entrar', '', false, email.value.trim()) }, '¿Ya tienes cuenta? Entra aquí') : null);
   card.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') submit(); });
   screen(h('div', { class: 'auth-hero' }, logo(64), h('h2', null, 'Programas'),
     h('p', null, 'La reunión, las asignaciones y la congregación, en un solo lugar.')), card);
@@ -214,7 +215,7 @@ function renderJoin(msg = '') {
   screen(h('div', { class: 'card auth-card' },
     h('h2', null, 'Unirte a una congregación'),
     h('p', { class: 'muted' }, `Entraste como ${nube.user.email}.` + (invite ? ' Ya tienes la invitación: solo escribe tu nombre.' : ' Escribe el código que te dio un anciano.')),
-    invite ? null : h('label', { class: 'field' }, 'Código de la congregación', code),
+    invite && !msg ? null : h('label', { class: 'field' }, 'Código de la congregación', code),
     h('label', { class: 'field' }, 'Tu nombre y apellido', name),
     err, h('div', { class: 'row' }, btn, signOutBtn())));
 }

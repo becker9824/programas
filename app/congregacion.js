@@ -311,6 +311,7 @@ function renderWeekend() {
       h('div', { class: 'fin-grid' },
         field('Presidente', mecField(p, 'fin', 'presidente', render)),
         field('Lector de La Atalaya', mecField(p, 'fin', 'lector', render))),
+      f.visita ? h('div', { class: 'notice ok' }, '🤝 Visita del superintendente: él da el discurso público y, después de La Atalaya (30 min), su discurso final.') : null,
       field('Discurso público', talkInputs(f, mecDate(p, 'fin'))),
       h('div', { class: 'fin-grid' },
         field('Orador', speakerInput(f)),
@@ -699,16 +700,31 @@ function renderCalendar() {
 }
 
 // Visita del superintendente: su discurso de 30 minutos en lugar del estudio bíblico de la congregación
+// Visita del superintendente de circuito: él da el discurso de entre semana (en lugar del estudio bíblico)
+// y el del fin de semana (el público y, después de La Atalaya de 30 min, su discurso final).
+const SC_CONG = 'Superintendente de circuito';
+const SC_FINAL = 'Después del estudio de La Atalaya (30 min), discurso final del superintendente de circuito (30 min).';
+const visitOfWeek = p => (nube.visitas || []).find(x => x.desde <= addDays(p.date, 6) && (x.hasta || x.desde) >= p.date);
+const visitMidDone = p => p.rows.some(r => /superintendente de circuito/i.test(r.title || ''));
+const visitFinDone = p => !!(p.fin && p.fin.visita);
+const visitAdjusted = p => visitMidDone(p) && visitFinDone(p);
 function adjustForVisit(p) {
-  const r = p.rows.find(x => x.helper === 'Lector' || /estudio b[ií]blico de la congregaci/i.test(x.title || ''));
-  if (!r) return toast('No encontré el estudio bíblico de esta semana.');
+  const r = visitMidDone(p) ? null : p.rows.find(x => x.helper === 'Lector' || /estudio b[ií]blico de la congregaci/i.test(x.title || ''));
+  const doFin = !visitFinDone(p);
+  if (!r && !doFin) return toast('Esta semana ya está lista para la visita.');
   // Si la visita ya tiene su reunión de entre semana (normalmente el martes), la semana pasa a ese día
-  const v = (nube.visitas || []).find(x => x.desde <= addDays(p.date, 6) && (x.hasta || x.desde) >= p.date);
+  const v = visitOfWeek(p);
   const m = v && (v.reuniones || []).find(x => x.tipo === 'congregacion' && x.dia >= p.date && x.dia <= addDays(p.date, 6));
   const day = m ? daysBetween(p.date, m.dia) : null, moved = day != null && day !== (p.meetingDay != null ? p.meetingDay : state.settings.meetingDay);
-  if (!confirm('Se cambia el estudio bíblico de la congregación por el discurso de servicio del superintendente de circuito (30 min)' + (moved ? ` y la reunión pasa al ${WEEKDAYS[day].toLowerCase()}` : '') + '. ¿Continuar?')) return false;
-  Object.assign(r, { title: 'Discurso de servicio del superintendente de circuito', min: 30, helper: null, a: null, b: null, detail: '', men: true });
+  const f = p.fin || {}, other = doFin && f.orador && !f.visita ? f.orador : '';
+  const parts = [
+    r ? 'el estudio bíblico de la congregación se cambia por el discurso de servicio del superintendente (30 min)' : null,
+    moved ? `la reunión de entre semana pasa al ${WEEKDAYS[day].toLowerCase()}` : null,
+    doFin ? 'el fin de semana él da el discurso público y, después de La Atalaya (30 min), su discurso final' + (other ? ` (se quita a ${other} como orador)` : '') : null].filter(Boolean);
+  if (!confirm('Para la visita del superintendente de circuito: ' + parts.join('; ') + '. ¿Continuar?')) return;
+  if (r) Object.assign(r, { title: 'Discurso de servicio del superintendente de circuito', min: 30, helper: null, a: null, b: null, detail: '', men: true });
   if (moved) p.meetingDay = day;
+  if (doFin) p.fin = { ...f, orador: (v && v.sc) || SC_CONG, oradorId: null, cong: SC_CONG, tema: '', bosquejo: '', oradorTel: '', notas: SC_FINAL, visita: true };
   save(); logChange(`Ajustó la semana ${p.title} para la visita del superintendente de circuito`);
   return true;
 }

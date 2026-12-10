@@ -64,7 +64,7 @@ function renderVisit() {
 
 function visitCard(v, editor) {
   const w = visitWeek(v), prog = can('programa') && state.programs.find(p => p.date <= v.desde && addDays(p.date, 6) >= v.desde);
-  const adjusted = prog && prog.rows.some(r => /superintendente de circuito/i.test(r.title || ''));
+  const adjusted = prog && visitAdjusted(prog);
   return h('div', { class: 'card visit-card' },
     h('div', { class: 'visit-head' },
       h('div', { class: 'visit-kicker' }, 'Visita del superintendente de circuito'),
@@ -273,7 +273,8 @@ function visitCardPDF(v) {
       y += 2;
     }
     if (w.fin) { section('Reunión del fin de semana');
-      para(`Discurso público${w.fin.tema ? ': ' + w.fin.tema : ''}`, 10.5); para(`Orador: ${w.fin.orador || 'el superintendente de circuito'}`, 9.5, BLUE); }
+      para(`Discurso público${w.fin.tema ? ': ' + w.fin.tema : ''}`, 10.5); para(`Orador: ${w.fin.orador || 'el superintendente de circuito'}`, 9.5, BLUE);
+      if (w.fin.cong === SC_CONG) { para('Estudio de La Atalaya (30 min.)', 10.5); para('Discurso final del superintendente de circuito (30 min.)', 10.5, INK, 'bold'); } }
     if ((w.mec || []).length) { section('Asignaciones mecánicas');
       for (const m of w.mec) para(`${m.label}: ${m.items.map(it => `${it.l}: ${it.n}`).join(' · ')}`, 9.5); }
   }
