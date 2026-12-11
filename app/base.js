@@ -598,3 +598,11 @@ function refreshDatalist() {
   document.getElementById('profiles-list').replaceChildren(
     ...[...state.profiles].sort((a, b) => a.name.localeCompare(b.name, 'es')).map(p => h('option', { value: p.name })));
 }
+
+// En el celular, las tablas "stats cards" se ven como tarjetas: cada dato lleva arriba el título de su columna
+// (estilos.css). Aquí se copia ese título a cada casilla, también cuando la tabla se vuelve a llenar; las casillas sin dato
+// (vacías, “—” o 0) se esconden en el celular para que cada tarjeta quede corta.
+new MutationObserver(() => document.querySelectorAll('table.stats.cards').forEach(t => {
+  const heads = [...t.querySelectorAll('thead th')].map(th => th.textContent.trim());
+  t.querySelectorAll('tbody tr').forEach(tr => [...tr.children].forEach((td, i) => { if (i && heads[i] && !td.dataset.l) td.dataset.l = heads[i]; if (i) td.classList.toggle('vacio', /^[—0]?$/.test(td.textContent.trim()) && !td.querySelector('button, input, select')); }));
+})).observe(document.documentElement, { childList: true, subtree: true });

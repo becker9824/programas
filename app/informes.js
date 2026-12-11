@@ -174,7 +174,7 @@ function congregationReports() {
     // Busca por nombre, nombramiento (anciano, siervo ministerial) o lo que fue este mes (auxiliar, regular…)
     const text = p => norm([p.nombre, nomLabel((profById(p.id) || {}).nombramiento), grupoLabel(kindOf(p))].join(' '));
     const list = f ? people.filter(p => text(p).includes(f)) : people;
-    tableBox.replaceChildren(h('div', { class: 'tablewrap' }, h('table', { class: 'stats' },
+    tableBox.replaceChildren(h('div', { class: 'tablewrap' }, h('table', { class: 'stats cards' },
       h('thead', null, h('tr', null, ['Nombre', 'Nombramiento', 'Este mes fue', 'Estado del informe', '¿Participó?', 'Horas', 'Cursos', 'Notas'].map(t => h('th', null, t)))),
       h('tbody', null, list.length ? list.map(p => h('tr', { onclick: () => open(p), title: 'Tocar para capturar o corregir' },
         h('td', null, h('strong', null, p.nombre)),

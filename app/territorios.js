@@ -962,7 +962,7 @@ function renderTerritories() {
           h('button', { class: terr.filter === k ? 'on' : '', onclick: () => { terr.filter = k; refresh(); } }, label))),
         years.length > 1 ? h('label', { class: 'field' }, 'Año', h('select', { onchange: e => { terr.year = +e.target.value; refresh(); } },
           years.map(y => h('option', { value: y, selected: y === terr.year ? true : null }, y)))) : null),
-      h('div', { class: 'tablewrap' }, h('table', { class: 'stats' },
+      h('div', { class: 'tablewrap' }, h('table', { class: 'stats cards' },
         h('thead', null, h('tr', null, ['Tarjeta', 'Territorio', 'Colonia', 'Estado', 'Asignado a', 'Desde', `Completado ${terr.year}`, `Salidas ${terr.year}`].map(x => h('th', null, x)))),
         h('tbody', null, shown.length ? shown.map(t => {
           const s = stats.get(t.id), e = estadoDe(t, base);

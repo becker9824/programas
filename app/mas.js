@@ -51,7 +51,7 @@ function renderTalkHistory() {
   return h('div', { class: 'card', style: { padding: '14px' } },
     h('div', { class: 'row', style: { marginBottom: '10px', gap: '10px' } }, search, chips),
     h('p', { class: 'muted small-text', style: { margin: '0 0 8px' } }, 'Al escribir el número de un bosquejo en el programa, la app avisa si ya se dio aquí en menos de un año.'),
-    h('div', { class: 'tablewrap' }, h('table', { class: 'stats' },
+    h('div', { class: 'tablewrap' }, h('table', { class: 'stats cards' },
       h('thead', null, h('tr', null, ['Fecha', 'Núm.', 'Tema', 'Orador'].map(t => h('th', null, t)))), tbody)));
 }
 function renderSpeakers() {

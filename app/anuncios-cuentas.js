@@ -300,7 +300,7 @@ function renderAccounts() {
         h('span', null, 'Entradas ', h('strong', { style: { color: 'var(--green)' } }, money(total('entrada')))),
         h('span', null, 'Salidas ', h('strong', { style: { color: 'var(--red)' } }, money(total('salida')))),
         h('span', null, 'Diferencia ', h('strong', null, money(total('entrada') - total('salida'))))),
-      h('div', { class: 'tablewrap' }, h('table', { class: 'stats' },
+      h('div', { class: 'tablewrap' }, h('table', { class: 'stats cards' },
         h('thead', null, h('tr', null, ['Fecha', 'Concepto', 'Efectivo', 'Banco', 'Saldo total'].map(t => h('th', null, t)))),
         h('tbody', null, rows.length ? rows : h('tr', null, h('td', { colspan: 5, class: 'empty' }, 'No hay movimientos este mes.'))))),
       h('div', { class: 'row', style: { marginTop: '12px' } },

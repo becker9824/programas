@@ -372,7 +372,7 @@ function renderEditor(p) {
   const s = state.settings;
   const body = h('div');
   const metaBox = h('div');
-  const toolbar = h('div', { class: 'row' });
+  const toolbar = h('div', { class: 'row ed-tools' });
   const suggList = h('div', { class: 'sugg' });
   const suggFor = h('p');
   const suggFilter = h('input', { type: 'search', placeholder: 'Buscar hermano…', oninput: () => updateSide() });
@@ -880,7 +880,7 @@ function renderPeople() {
           h('option', { value: 'count' }, 'Más veces asignado'),
           h('option', { value: 'age' }, 'Edad'),
           h('option', { value: 'az' }, 'Alfabético')) : null),
-      h('div', { class: 'tablewrap' }, h('table', { class: 'stats' },
+      h('div', { class: 'tablewrap' }, h('table', { class: 'stats cards' },
         h('thead', null, h('tr', null, (prog ? ['Nombre', 'Sexo', 'Edad', 'Familia', 'Veces', 'Última vez', 'Hace', 'Última asignación', 'Próxima', 'Estado'] : ['Nombre', 'Sexo', 'Edad', 'Grupo']).map(t => h('th', null, t)))),
         tbody))));
 }

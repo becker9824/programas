@@ -874,3 +874,22 @@ a.btn { text-decoration: none; }
 .cr-list li.done small { color: #22c55e; }
 .cr-list li.over small { color: #ef4444; }
 .dlg.cron { overflow: hidden; }
+
+/* Tablas de listas en el celular: cada fila es una tarjeta (el título de cada dato lo pone base.js) */
+@media (max-width: 560px) {
+  table.stats.cards, table.stats.cards tbody { display: block; }
+  table.stats.cards thead { display: none; }
+  table.stats.cards tr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 12px; padding: 12px 4px; border-bottom: 1px solid var(--border); }
+  table.stats.cards td { display: block; padding: 0; border: 0; min-width: 0; overflow-wrap: anywhere; }
+  table.stats.cards td:first-child, table.stats.cards td.empty { grid-column: 1 / -1; }
+  table.stats.cards td:empty, table.stats.cards td.vacio { display: none; }
+  table.stats.cards td[data-l]::before { content: attr(data-l); display: block; font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 1px; }
+}
+
+/* Botones del editor de una semana: en el celular, en dos columnas parejas en vez de renglones chuecos */
+@media (max-width: 560px) {
+  .ed-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+  .ed-tools .btn { width: 100%; justify-content: center; padding: 9px 8px; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ed-tools .btn.primary { grid-column: 1 / -1; order: -1; }
+}
+@media (max-width: 560px) { table.stats:not(.cards) th, table.stats:not(.cards) td { padding: 7px 6px; } }
