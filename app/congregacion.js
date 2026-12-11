@@ -362,7 +362,7 @@ function weekendPDF(weeks) {
   for (const p of weeks) {
     const f = p.fin || {};
     const cells = [
-      [capFirst(toDate(mecDate(p, 'fin')).toLocaleDateString('es', { weekday: 'short', day: 'numeric', month: 'short' })), mecTime('fin')],
+      [capFirst(toDate(mecDate(p, 'fin')).toLocaleDateString(LOC, { weekday: 'short', day: 'numeric', month: 'short' })), mecTime('fin')],
       [nm(mecGet(p, 'fin', 'presidente'))],
       [[f.bosquejo ? `Núm. ${f.bosquejo}` : '', f.tema].filter(Boolean).join(' · ') || '—'],
       [(f.oradorId && profById(f.oradorId) ? progNameById(f.oradorId) : f.orador) || '—', f.cong ? `(${f.cong})` : ''],
@@ -383,7 +383,7 @@ function weekendPDF(weeks) {
     }
   }
   doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(140);
-  doc.text(`Impreso ${new Date().toLocaleDateString('es', { day: '2-digit', month: '2-digit', year: 'numeric' })}`, W - M, H - 20, { align: 'right' });
+  doc.text(`Impreso ${new Date().toLocaleDateString(LOC, { day: '2-digit', month: '2-digit', year: 'numeric' })}`, W - M, H - 20, { align: 'right' });
   savePDF(doc, `Fin de semana ${weeks[0].title} a ${weeks[weeks.length - 1].title}`);
 }
 
@@ -536,7 +536,7 @@ async function publisherCardsPDF(year, people) {
     if (on) { doc.setLineWidth(1.4); doc.lines([[2, 3], [5, -7]], x + 1.5, y - 3.5); }
     doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(20); doc.text(label, x + 13, y);
   };
-  const fmtD = iso => iso ? toDate(iso).toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  const fmtD = iso => iso ? toDate(iso).toLocaleDateString(LOC, { day: 'numeric', month: 'long', year: 'numeric' }) : '';
   people.forEach((pr, i) => {
     if (i && i % 2 === 0) doc.addPage();
     let y = M + (i % 2) * (ch + M);
@@ -576,7 +576,7 @@ async function publisherCardsPDF(year, people) {
     for (const m of months) {
       const r = byKey.get(`${pr.id}_${m}`);
       doc.setTextColor(20);
-      doc.text(capFirst(new Date(m + '-15T12:00:00').toLocaleDateString('es', { month: 'long' })), xs[0] + 3, y + rowH - 4);
+      doc.text(capFirst(new Date(m + '-15T12:00:00').toLocaleDateString(LOC, { month: 'long' })), xs[0] + 3, y + rowH - 4);
       if (r) {
         if (r.participo) doc.text('Sí', xs[1] + 3, y + rowH - 4);
         if (r.cursos) doc.text(String(r.cursos), xs[2] + 3, y + rowH - 4);
@@ -903,7 +903,7 @@ function tablePDF(title, cols, rows, fname) {
   savePDF(doc, fname);
 }
 function preachingPDF(outings) {
-  const when = o => o.fecha ? capFirst(toDate(o.fecha).toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'short' })) : `Cada ${WEEKDAYS[o.dia].toLowerCase()}`;
+  const when = o => o.fecha ? capFirst(toDate(o.fecha).toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'short' })) : `Cada ${WEEKDAYS[o.dia].toLowerCase()}`;
   tablePDF('Programa de predicación', [['Cuándo', 15], ['Hora', 8], ['Capitán', 16], ['Tipo', 13], ['Lugar de la salida', 20], ['Territorio', 15], ['Grupo y notas', 17]],
     outings.map(o => [when(o), fmtHora(o.hora), o.dirige, o.tipo, o.lugar, o.territorio, [o.grupo, o.notas].filter(Boolean).join(' · ')]), 'Programa de predicación');
 }

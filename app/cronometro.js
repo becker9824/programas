@@ -60,7 +60,7 @@ function openMeetingTimer(segs, title) {
     const diff = Math.round((real - plan) / 60);
     info.textContent = `Parte ${at + 1} de ${segs.length} · ${s.min} min · ` + (diff > 0 ? `la reunión va ${diff} min atrasada` : diff < 0 ? `la reunión va ${-diff} min adelantada` : 'la reunión va a tiempo');
     list.replaceChildren(...segs.map((x, i) => h('li', { class: (i === at ? 'on' : '') + (used[i] > x.min * 60 + 1 ? ' over' : used[i] ? ' done' : ''), onclick: () => { save(); at = i; paint(); } },
-      h('span', null, x.t), h('small', null, used[i] ? `${fmtTimer(used[i])} de ${x.min} min` : `${x.min} min`))));
+      h('span', { translate: 'no' }, x.t), h('small', null, used[i] ? `${fmtTimer(used[i])} de ${x.min} min` : `${x.min} min`))));
     list.querySelector('.on')?.scrollIntoView({ block: 'nearest' });
   };
   const close = () => { clearInterval(tick); try { lock && lock.release(); } catch (e) {} removeEventListener('keydown', keys); dlg.close(); dlg.remove(); };

@@ -351,7 +351,7 @@ function renderList() {
         h('div', null,
           h('strong', null, 'Guías de actividades de jw.org'),
           h('div', { id: 'sync-text', class: syncMsg.warn ? 'notice warn' : 'muted small-text', style: syncMsg.warn ? { margin: '6px 0 0' } : null },
-            syncMsg.text || (state.lastSync ? `Última revisión: ${new Date(state.lastSync).toLocaleString('es')}` : 'Aún no se ha revisado.'))),
+            syncMsg.text || (state.lastSync ? `Última revisión: ${new Date(state.lastSync).toLocaleString(LOC)}` : 'Aún no se ha revisado.'))),
         h('button', { class: 'btn primary', onclick: () => syncGuides(true) }, '↻ Buscar semanas nuevas')),
       h('div', { class: 'row', style: { marginTop: '10px' } },
         h('span', { class: 'muted small-text' }, 'Agregar otra semana (por ejemplo, una pasada):'),
@@ -640,12 +640,12 @@ function renderEditor(p) {
 
   function titleNode(row) {
     if (row.kind === 'prayer' || row.kind === 'song') {
-      return h('div', { class: 'pt' }, `Canción ${row.song || '—'}`,
+      return h('div', { class: 'pt', translate: 'no' }, `Canción ${row.song || '—'}`,
         h('span', { class: 'songname', 'data-song': row.song || '' }, row.song && state.songs[row.song] ? ' - ' + state.songs[row.song] : ''));
     }
     return [
-      h('div', { class: 'pt' }, displayTitle(row), row.min ? h('span', { class: 'min' }, ` (${row.min} min.)`) : null),
-      row.detail ? h('div', { class: 'detail', title: row.detail }, row.detail) : null,
+      h('div', { class: 'pt', translate: 'no' }, displayTitle(row), row.min ? h('span', { class: 'min' }, ` (${row.min} min.)`) : null),
+      row.detail ? h('div', { class: 'detail', translate: 'no', title: row.detail }, row.detail) : null,
     ];
   }
 
@@ -1040,7 +1040,7 @@ function meetingTimesCard() {
     h('p', { class: 'muted small-text', style: { margin: '6px 0 0' } }, 'Se usan en el programa, en las asignaciones mecánicas y en los PDF.'));
 }
 // "19:00" → "7:00 p. m."
-const fmtClock = hm => { const [hh, mm] = (hm || '0:0').split(':').map(Number); return new Date(2000, 0, 1, hh, mm).toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit' }); };
+const fmtClock = hm => { const [hh, mm] = (hm || '0:0').split(':').map(Number); return new Date(2000, 0, 1, hh, mm).toLocaleTimeString(LOC, { hour: 'numeric', minute: '2-digit' }); };
 
 // Ajustes: filtros de sugerencias (palabras de la parte → edad y sexo preferidos)
 function filtersCard() {

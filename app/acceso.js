@@ -37,7 +37,8 @@ function renderWelcome() {
       h('button', { class: 'btn big-choice', onclick: () => renderAuth('unirse') }, h('span', { class: 'bc-ic' }, '🙋'),
         h('span', null, h('strong', null, 'Soy nuevo'), h('small', null, 'Crear mi cuenta'))),
       h('button', { class: 'linkbtn', onclick: () => renderAuth('crear') }, 'Soy el encargado y quiero registrar mi congregación'),
-      legalLinks()));
+      legalLinks()),
+    h('div', { class: 'lang-pick', translate: 'no' }, IDIOMAS.map(([v, n]) => h('button', { class: 'linkbtn' + (IDIOMA === v ? ' on' : ''), onclick: () => { if (v !== IDIOMA) setIdioma(v); } }, n))));
 }
 function renderAuth(tab = 'inicio', msg = '', withLink = false, em0 = '') {
   if (tab === 'inicio') return renderWelcome();

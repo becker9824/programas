@@ -13,9 +13,9 @@ function myAssignments(weeks) {
       out.push({ key: r.id && `${w.id}|${r.id}|${k}`, day: w.day || w.date, title: r.t, when: `${w.meeting} · ${r.time}`, role: r.labels[k] || '', with: other ? other.n : '', detail: r.detail });
     }
     if (w.fin && w.fin.oradorId === pid && w.fin.day >= today)
-      out.push({ key: `${w.id}|fin|orador`, day: w.fin.day, title: `Discurso público${w.fin.tema ? ': ' + w.fin.tema : ''}`, when: `Reunión del fin de semana · ${capFirst(toDate(w.fin.day).toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' }))}`, role: '', with: '', detail: '' });
+      out.push({ key: `${w.id}|fin|orador`, day: w.fin.day, title: `Discurso público${w.fin.tema ? ': ' + w.fin.tema : ''}`, when: `Reunión del fin de semana · ${capFirst(toDate(w.fin.day).toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' }))}`, role: '', with: '', detail: '' });
     for (const m of w.mec || []) if (m.day >= today) for (const it of m.items) if (it.id === pid)
-      out.push({ key: m.mtg && it.k && `${w.id}|mec|${m.mtg}|${it.k}`, day: m.day, title: it.l, when: `${m.label} · ${capFirst(toDate(m.day).toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' }))}`,
+      out.push({ key: m.mtg && it.k && `${w.id}|mec|${m.mtg}|${it.k}`, day: m.day, title: it.l, when: `${m.label} · ${capFirst(toDate(m.day).toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' }))}`,
         role: 'Asignación mecánica', with: '', detail: '' });
   }
   return out.sort((a, b) => a.day.localeCompare(b.day));
@@ -63,12 +63,12 @@ function publicWeekCard(w, open) {
     const names = ['a', 'b', 'xa', 'xb'].filter(k => r[k]).map(k =>
       h('span', { class: r[k].id === pid ? 'yo' : null }, (r.labels[k] ? r.labels[k] + ': ' : '') + r[k].n));
     body.push(h('div', { class: 'vrow' }, h('span', { class: 'ptime' }, r.time),
-      h('div', null, h('div', { class: 'pt' }, r.t, r.min ? h('span', { class: 'min' }, ` (${r.min} mins.)`) : null),
+      h('div', null, h('div', { class: 'pt', translate: 'no' }, r.t, r.min ? h('span', { class: 'min' }, ` (${r.min} mins.)`) : null),
         names.length ? h('div', { class: 'vnames' }, names) : null)));
   }
   if (w.fin) {
     body.push(h('div', { class: 'psec', style: { '--sec': 'var(--sec-none)' } }, h('i'), 'Reunión del fin de semana'));
-    body.push(h('div', { class: 'vrow' }, h('span', { class: 'ptime small-text' }, capFirst(toDate(w.fin.day).toLocaleDateString('es', { weekday: 'short' }))),
+    body.push(h('div', { class: 'vrow' }, h('span', { class: 'ptime small-text' }, capFirst(toDate(w.fin.day).toLocaleDateString(LOC, { weekday: 'short' }))),
       h('div', null, h('div', { class: 'pt' }, 'Discurso público', w.fin.tema ? `: ${w.fin.tema}` : ''),
         h('div', { class: 'vnames' }, h('span', { class: w.fin.oradorId === pid ? 'yo' : null }, `Orador: ${w.fin.orador || '—'}${w.fin.cong ? ' (' + w.fin.cong + ')' : ''}`)),
         w.fin.cong === SC_CONG ? h('div', { class: 'small-text muted' }, SC_FINAL) : null)));

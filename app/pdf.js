@@ -129,7 +129,7 @@ const DATE_HEADERS = [['semana', 'La semana'], ['reunion', 'El día de la reuni�
 // Encabezado de cada semana según Ajustes
 function weekHeading(p, upper) {
   const s = state.settings, wk = upper ? (p.title || '').toUpperCase() : p.title || '';
-  const day = fmtMeeting(p), read = p.reading ? (upper ? p.reading.toUpperCase() : p.reading) : '';
+  const day = fmtMeeting(p, 'es'), read = p.reading ? (upper ? p.reading.toUpperCase() : p.reading) : '';
   const main = s.pdfDate === 'reunion' ? day : s.pdfDate === 'ambas' ? `${wk} · ${day}` : wk;
   return main + (read ? '  |  ' + read : '');
 }
@@ -345,11 +345,11 @@ function pdfClassic(doc, programs) {
 
 // Formatos de fecha (Ajustes): 'larga' martes, 28 de octubre de 2026 · 'media' 28 de octubre de 2026 · 'corta' 28/10/2026
 const DATE_FORMATS = [['larga', 'Martes, 28 de octubre de 2026'], ['media', '28 de octubre de 2026'], ['corta', '28/10/2026']];
-function fmtDate(iso, how) {
+function fmtDate(iso, how, loc = LOC) { // en pantalla, en el idioma de la app; los PDF piden 'es'
   const d = toDate(iso);
-  if (how === 'corta') return d.toLocaleDateString('es', { day: '2-digit', month: '2-digit', year: 'numeric' });
-  if (how === 'media') return d.toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' });
-  return capFirst(d.toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
+  if (how === 'corta') return d.toLocaleDateString(loc, { day: '2-digit', month: '2-digit', year: 'numeric' });
+  if (how === 'media') return d.toLocaleDateString(loc, { day: 'numeric', month: 'long', year: 'numeric' });
+  return capFirst(d.toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
 }
 // La descripción de la guía: el texto (cita, tema) y la lección aparte: "Jer 50:24-10 (th lección 11)"
 function splitDetail(detail) {
@@ -393,7 +393,7 @@ function downloadSlips(items) {
     };
     field('Nombre:', name(row[sa]));
     field(row.helper === 'Lector' ? 'Lector:' : 'Ayudante:', row.helper ? name(row[sb]) : '');
-    field('Fecha:', fmtDate(meetingDate(p), s.slipDate || 'larga'));
+    field('Fecha:', fmtDate(meetingDate(p), s.slipDate || 'larga', 'es'));
 
     // "Intervención núm.:" va en dos renglones; el tipo de intervención pasa a la descripción
     const kind = (row.title || '').match(/^(.*\S)\s+\(([^)]+)\)$/);

@@ -122,7 +122,7 @@ function publicTurnsSection() {
       editor ? h('button', { class: 'btn small primary', onclick: () => openTurnDialog(null) }, '+ Nuevo turno') : null),
     h('div', { class: 'card', style: { padding: '4px 14px' } },
       byDay.length ? byDay.map(([d, ts]) => h('div', { class: 'out-day' },
-        h('div', { class: 'out-dayname' }, capFirst(toDate(d).toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' }))),
+        h('div', { class: 'out-dayname' }, capFirst(toDate(d).toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' }))),
         ts.map(t => {
           const ins = Object.entries(t.inscritos || {}), mine = pid && (t.inscritos || {})[pid], full = ins.length >= t.cupo;
           return h('div', { class: 'urow' },
@@ -300,7 +300,7 @@ function barChart(labels, series, opts = {}) {
         h('thead', null, h('tr', null, h('th', null, ''), series.map(s => h('th', null, s.name)))),
         h('tbody', null, labels.map((lab, i) => h('tr', null, h('td', null, lab), series.map(s => h('td', null, s.values[i] ?? '—')))))))));
 }
-const shortMonthLabel = m => toDate(m + '-15').toLocaleDateString('es', { month: 'short' }).replace('.', '');
+const shortMonthLabel = m => toDate(m + '-15').toLocaleDateString(LOC, { month: 'short' }).replace('.', '');
 let statsCache = null;
 function renderStats() {
   const sy = serviceYearOf(todayISO()), months = serviceMonths(sy); // los 12 meses del año de servicio (los que faltan, vacíos)
@@ -534,7 +534,7 @@ function openKiosk() {
           h('span', { class: 'k-time' }, r.time), h('span', { class: 'k-t' }, r.t), h('span', { class: 'k-n' }, names(r)))))));
       const fin = (w.mec || []).find(m => m.mtg === 'fin');
       if (w.fin || fin) out.push(h('div', { class: 'k-slide' }, h('div', { class: 'k-kicker' }, 'Reunión del fin de semana'),
-        h('h2', null, capFirst(toDate((w.fin && w.fin.day) || (fin && fin.day)).toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' }))),
+        h('h2', null, capFirst(toDate((w.fin && w.fin.day) || (fin && fin.day)).toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' }))),
         w.fin ? h('div', { class: 'k-big' }, h('small', null, 'Discurso público' + (w.fin.bosquejo ? ` · núm. ${w.fin.bosquejo}` : '')), h('strong', null, w.fin.tema || '—'),
           h('span', null, w.fin.orador ? `${w.fin.orador}${w.fin.cong ? ' · ' + w.fin.cong : ''}` : '')) : null,
         fin ? h('div', { class: 'k-grid' }, fin.items.filter(i => ['presidente', 'lector'].includes(i.k)).map(i => h('div', null, h('small', null, i.l), h('strong', null, i.n)))) : null));
@@ -560,7 +560,7 @@ function openKiosk() {
     dots.replaceChildren(...list.map((_, i) => h('span', { class: i === at ? 'on' : '' })));
   };
   const step = d => { at += d; show(); clearInterval(timer); timer = setInterval(() => step(1), 20000); };
-  const tick = () => { clock.textContent = new Date().toLocaleTimeString('es', { hour: 'numeric', minute: '2-digit' }); };
+  const tick = () => { clock.textContent = new Date().toLocaleTimeString(LOC, { hour: 'numeric', minute: '2-digit' }); };
   const close = () => { clearInterval(timer); clearInterval(clock.t); removeEventListener('keydown', keys); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); el.remove(); };
   const keys = e => { if (e.key === 'Escape') close(); else if (e.key === 'ArrowRight') step(1); else if (e.key === 'ArrowLeft') step(-1); };
   const el = h('div', { class: 'kiosk' },

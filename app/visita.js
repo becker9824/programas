@@ -18,7 +18,7 @@ const VISIT_MEALS = [['desayuno', 'Desayuno'], ['comida', 'Comida'], ['cena', 'C
 const visitMeetingLabel = t => (VISIT_MEETINGS.find(x => x[0] === t) || VISIT_MEETINGS[4])[1];
 const visitMealLabel = t => (VISIT_MEALS.find(x => x[0] === t) || VISIT_MEALS[1])[1];
 const visitDays = v => { const out = []; if (!v.desde) return out; for (let d = v.desde; d <= (v.hasta || v.desde) && out.length < 14; d = addDays(d, 1)) out.push(d); return out; };
-const visitDayLabel = d => capFirst(toDate(d).toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' }));
+const visitDayLabel = d => capFirst(toDate(d).toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' }));
 const visitRange = v => !v.hasta || v.hasta === v.desde ? fmtShort(v.desde) : `${fmtShort(v.desde)} – ${fmtShort(v.hasta)}`;
 const visitCouple = v => v.esposa ? `Hermanos ${v.sc} y ${v.esposa}` : `Hermano ${v.sc}`;
 // La visita que viene (o la que está pasando ahora)
@@ -117,7 +117,7 @@ function openVisitEditor(v, ev) {
   const desde = h('input', { type: 'date', value: base.desde }), hasta = h('input', { type: 'date', value: base.hasta });
   const days = () => { const v2 = { desde: desde.value, hasta: hasta.value >= desde.value ? hasta.value : desde.value }; return visitDays(v2); };
   const daySelect = val => h('select', { class: 'v-dia' }, h('option', { value: '' }, 'Elegir día'),
-    [...new Set([...days(), val].filter(Boolean))].sort().map(d => h('option', { value: d, selected: d === val ? true : null }, capFirst(toDate(d).toLocaleDateString('es', { weekday: 'long', day: 'numeric' })))));
+    [...new Set([...days(), val].filter(Boolean))].sort().map(d => h('option', { value: d, selected: d === val ? true : null }, capFirst(toDate(d).toLocaleDateString(LOC, { weekday: 'long', day: 'numeric' })))));
   const time = val => h('input', { type: 'time', value: val || '', class: 'v-hora' });
   const del = row => h('button', { class: 'btn small', title: 'Quitar', onclick: () => row.remove() }, '✕');
 

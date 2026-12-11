@@ -163,8 +163,8 @@ const todayISO = () => isoOf(new Date());
 const toDate = iso => new Date(iso + 'T12:00:00');
 function addDays(iso, n) { const d = toDate(iso); d.setDate(d.getDate() + n); return isoOf(d); }
 const daysBetween = (a, b) => Math.round((toDate(b) - toDate(a)) / 864e5);
-const fmtShort = iso => iso ? toDate(iso).toLocaleDateString('es', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
-const fmtDay = iso => iso ? toDate(iso).toLocaleDateString('es', { day: 'numeric', month: 'long' }) : '';
+const fmtShort = iso => iso ? toDate(iso).toLocaleDateString(LOC, { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+const fmtDay = iso => iso ? toDate(iso).toLocaleDateString(LOC, { day: 'numeric', month: 'long' }) : '';
 const norm = s => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').trim().replace(/\s+/g, ' ').toLowerCase();
 const squash = s => (s || '').replace(/[\s ]+/g, ' ').trim();
 const capFirst = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
@@ -195,12 +195,13 @@ const weekId = key => 'sem-' + key; // el mismo en todos los equipos: dos que ba
 const weekKey = iso => { const { y, w } = isoWeek(iso); return `${y}-W${pad(w)}`; };
 function weekLabel(monday) {
   const end = addDays(monday, 6), a = toDate(monday), b = toDate(end);
-  const month = d => d.toLocaleDateString('es', { month: 'long' });
+  const month = d => d.toLocaleDateString(LOC, { month: 'long' });
+  if (IDIOMA === 'en') return a.getMonth() === b.getMonth() ? `${month(a)} ${a.getDate()}-${b.getDate()}` : `${month(a)} ${a.getDate()} - ${month(b)} ${b.getDate()}`;
   return a.getMonth() === b.getMonth() ? `${a.getDate()}-${b.getDate()} de ${month(a)}` : `${a.getDate()} de ${month(a)} a ${b.getDate()} de ${month(b)}`;
 }
 // Una semana puede tener su propio día (por ejemplo, la visita del superintendente: martes)
 const meetingDate = p => addDays(p.date, p.meetingDay != null ? p.meetingDay : state.settings.meetingDay);
-const fmtMeeting = p => capFirst(toDate(meetingDate(p)).toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
+const fmtMeeting = (p, loc = LOC) => capFirst(toDate(meetingDate(p)).toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
 function fmtTime(m) { const h24 = Math.floor(m / 60) % 24; return `${((h24 + 11) % 12) + 1}:${pad(m % 60)}`; }
 
 // Siluetas mientras carga: se nota lo que viene, sin pantalla en blanco

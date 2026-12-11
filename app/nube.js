@@ -123,7 +123,7 @@ const stable = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !A
 const clean = v => JSON.parse(JSON.stringify(v));
 const configOf = s => ({ settings: s.settings, songs: s.songs, missing: s.missing, lastSync: s.lastSync, talks: s.talks || {} });
 const byNombre = (a, b) => (a.nombre || '').localeCompare(b.nombre || '', 'es');
-const fmtStamp = t => t && t.toDate ? t.toDate().toLocaleString('es', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }) : '';
+const fmtStamp = t => t && t.toDate ? t.toDate().toLocaleString(LOC, { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }) : '';
 // ¿Está escribiendo o con un diálogo abierto? Entonces no se vuelve a dibujar la pantalla.
 // Las casillas y opciones no cuentan: no se pierde nada al redibujar.
 const busy = () => {

@@ -55,7 +55,7 @@ function mecanicasPDF(weeks) {
   const dateW = 40, colW = (W - 2 * M - dateW) / (cols.length - 1);
   const xs = cols.map((c, i) => M + (i ? dateW + (i - 1) * colW : 0)), widths = cols.map((c, i) => i ? colW : dateW);
   const blue = [29, 95, 208];
-  const fmtD = iso => capFirst(toDate(iso).toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'short' }));
+  const fmtD = iso => capFirst(toDate(iso).toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'short' }));
   const range = `${fmtShort(mecDate(weeks[0], 'entre'))} – ${fmtShort(mecDate(weeks[weeks.length - 1], 'fin'))}`;
   let y;
   const header = () => {
@@ -136,7 +136,7 @@ function openMecanicasPDFDialog(weeks) {
 function renderMecanicas() {
   const thisMonday = mondayOf(todayISO());
   const weeks = [...state.programs].filter(p => p.date >= thisMonday).sort((a, b) => a.date.localeCompare(b.date));
-  const fmtD = iso => capFirst(toDate(iso).toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' }));
+  const fmtD = iso => capFirst(toDate(iso).toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' }));
 
   const slotInput = (p, mtg, key) => {
     const id = mecGet(p, mtg, key), wrap = h('div', { style: { position: 'relative' } });
@@ -288,7 +288,7 @@ function renderHome() {
 
   const hero = h('div', { class: 'card hello' },
     h('div', { class: 'hello-text' },
-      h('span', { class: 'hello-date' }, capFirst(new Date().toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' }))),
+      h('span', { class: 'hello-date' }, capFirst(new Date().toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' }))),
       h('h1', null, `${hello}${firstName ? ', ' + firstName : ''}`),
       h('p', null, congName() || 'Programas y asignaciones')),
     isAdmin() && !homeEdit ? h('button', { class: 'hello-edit', title: 'Ordenar u ocultar las tarjetas de Inicio', onclick: startHomeEdit }, icon('edit', 16), 'Editar') : null);
@@ -297,7 +297,7 @@ function renderHome() {
     'Responder en máximo 20 días hábiles', () => go({ name: 'privacidad' }), 'warn'));
   // Predicación pública: tu próximo turno, o cuántos hay con lugar
   const mt = myTurns()[0], openTurns = turnsAhead().filter(t => Object.keys(t.inscritos || {}).length < t.cupo).length;
-  if (mt) tiles.push(tile('publica', 'Predicación pública', `${capFirst(toDate(mt.fecha).toLocaleDateString('es', { weekday: 'short', day: 'numeric', month: 'short' }))} · ${fmtHora(mt.hora)}`, mt.lugar, () => go({ name: 'arreglos' }), 'ok'));
+  if (mt) tiles.push(tile('publica', 'Predicación pública', `${capFirst(toDate(mt.fecha).toLocaleDateString(LOC, { weekday: 'short', day: 'numeric', month: 'short' }))} · ${fmtHora(mt.hora)}`, mt.lugar, () => go({ name: 'arreglos' }), 'ok'));
   else if (openTurns) tiles.push(tile('publica', 'Predicación pública', `${openTurns} turno${openTurns > 1 ? 's' : ''} con lugar`, 'Toca para apuntarte', () => go({ name: 'arreglos' })));
   // Pastoreo: hermanos sin visita en 6 meses
   if (isElder() && state.profiles.length) {

@@ -834,7 +834,7 @@ function renderTerritories() {
     // Salida con GPS en curso: lo único que se ve arriba es eso
     if (gpsTrip) return actions.replaceChildren(h('div', { class: 'card mode-bar trip' },
       h('div', { class: 'row spread' }, h('strong', null, `● Grabando salida · tarjeta ${gpsTrip.numero}`),
-        h('span', { class: 'small-text' }, `desde las ${new Date(gpsTrip.inicio).toLocaleTimeString('es', { hour: 'numeric', minute: '2-digit' })}`)),
+        h('span', { class: 'small-text' }, `desde las ${new Date(gpsTrip.inicio).toLocaleTimeString(LOC, { hour: 'numeric', minute: '2-digit' })}`)),
       h('div', { style: { fontSize: '26px', fontWeight: 700, margin: '6px 0' } }, fmtMeters(tripMeters(gpsTrip))),
       h('div', { class: 'small-text', style: { marginBottom: '8px' } },
         !gpsPos ? '📡 Esperando la señal del GPS…' : gpsPos.acc > 40 ? '📡 Señal del GPS imprecisa, espera un momento…'

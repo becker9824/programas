@@ -122,9 +122,9 @@ function renderHistory() {
     let day = '';
     box.replaceChildren(...(list.length ? list.flatMap(x => {
       const d = x.fecha && x.fecha.toDate ? x.fecha.toDate() : new Date();
-      const dk = isoOf(d), head = dk !== day ? (day = dk, h('div', { class: 'hist-day' }, capFirst(d.toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })))) : null;
+      const dk = isoOf(d), head = dk !== day ? (day = dk, h('div', { class: 'hist-day' }, capFirst(d.toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })))) : null;
       return [head, h('div', { class: 'hist-item' },
-        h('span', { class: 'hist-time' }, d.toLocaleTimeString('es', { hour: 'numeric', minute: '2-digit' })),
+        h('span', { class: 'hist-time' }, d.toLocaleTimeString(LOC, { hour: 'numeric', minute: '2-digit' })),
         h('div', null, h('strong', null, x.porNombre || 'Alguien'), h('ul', null, (x.cambios || []).map(c => h('li', null, c)))))];
     }).filter(Boolean) : [h('div', { class: 'empty' }, items.length ? 'Nada coincide con la búsqueda.' : 'Todavía no hay cambios registrados.')]));
   }
@@ -195,7 +195,7 @@ async function scheduleReminders() {
   let seen = ''; try { seen = localStorage.getItem('recordatorio-' + nube.user.uid) || ''; } catch (e) {}
   if (!remindersOn() || !soon.length || seen === today) return;
   try { localStorage.setItem('recordatorio-' + nube.user.uid, today); } catch (e) {}
-  const x = soon[0], when = x.day === today ? 'Hoy' : x.day === addDays(today, 1) ? 'Mañana' : capFirst(toDate(x.day).toLocaleDateString('es', { weekday: 'long' }));
+  const x = soon[0], when = x.day === today ? 'Hoy' : x.day === addDays(today, 1) ? 'Mañana' : capFirst(toDate(x.day).toLocaleDateString(LOC, { weekday: 'long' }));
   const text = `${when}: ${x.title}${x.with ? ` (con ${x.with})` : ''}`;
   toast('🔔 Recordatorio · ' + text);
   try { if (window.Notification && Notification.permission === 'granted') new Notification('Programas: tu asignación', { body: text, icon: 'icon.png' }); } catch (e) {}
@@ -227,7 +227,7 @@ function openWeekHistory(p) {
     box.replaceChildren(...(list.length ? list.map(x => {
       const d = x.fecha && x.fecha.toDate ? x.fecha.toDate() : new Date();
       return h('div', { class: 'hist-item' },
-        h('span', { class: 'hist-time' }, d.toLocaleDateString('es', { day: 'numeric', month: 'short' }) + ' ' + d.toLocaleTimeString('es', { hour: 'numeric', minute: '2-digit' })),
+        h('span', { class: 'hist-time' }, d.toLocaleDateString(LOC, { day: 'numeric', month: 'short' }) + ' ' + d.toLocaleTimeString(LOC, { hour: 'numeric', minute: '2-digit' })),
         h('div', null, h('strong', null, x.porNombre || 'Alguien'), h('ul', null, x.cambios.map(c => h('li', null, c.replace(p.title + ' · ', ''))))));
     }) : [h('p', { class: 'muted' }, 'Todavía no hay cambios registrados en esta semana.')]));
   }).catch(e => box.replaceChildren(h('p', { class: 'muted' }, errMsg(e))));
@@ -304,6 +304,7 @@ function accountExtras() {
   return h('div', null,
     nube.me.perfil ? remindersToggle() : null,
     pushCard(false),
+    languageRow(),
     easyRow(),
     textSizeRow(),
     menuRow(),
@@ -365,7 +366,7 @@ function backupsCard() {
   const fill = () => F.getDocs(F.query(backupsCol(), F.orderBy('fecha', 'desc'))).then(s => {
     const items = s.docs.map(d => d.data());
     list.replaceChildren(...(items.length ? items.map(b => h('div', { class: 'ses-row' },
-      h('div', null, h('strong', null, capFirst(toDate(b.fecha).toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))),
+      h('div', null, h('strong', null, capFirst(toDate(b.fecha).toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))),
         h('div', { class: 'muted small-text' }, `${Math.max(1, Math.round((b.tam || 0) / 1024))} KB de datos`)),
       h('button', { class: 'btn small', onclick: () => downloadBackup(b) }, '⬇ Descargar'))) : [h('p', { class: 'muted small-text' }, 'Todavía no hay respaldos.')]));
   }).catch(e => list.replaceChildren(h('p', { class: 'muted small-text' }, errMsg(e))));

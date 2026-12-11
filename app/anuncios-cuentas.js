@@ -108,7 +108,7 @@ function renderAnnouncements() {
   const list = all.filter(a => annIn(a, elder ? annFilter : 'all'));
   const card = a => {
     const isNew = a.autor !== nube.user.uid && stampMs(a.fecha) > seen, expired = a.vence && a.vence < today, t = annType(a);
-    const d = a.cuando ? toDate(a.cuando) : null, part = o => d.toLocaleDateString('es', o).replace('.', '');
+    const d = a.cuando ? toDate(a.cuando) : null, part = o => d.toLocaleDateString(LOC, o).replace('.', '');
     return h('article', { class: 'card ann' + (a.fijado ? ' pinned' : '') + (expired ? ' expired' : ''), style: { '--ev': t.color } },
       d ? h('div', { class: 'ann-date' }, h('small', null, part({ month: 'short' })), h('strong', null, d.getDate()), h('small', null, part({ weekday: 'short' })))
         : h('div', { class: 'ann-ic' }, t.emoji),
@@ -157,7 +157,7 @@ const CATS = {
 };
 const catLabel = (tipo, k) => ((CATS[tipo] || []).find(([x]) => x === k) || [k, k])[1];
 const round2 = n => Math.round(n * 100) / 100;
-const money = n => (n < 0 ? '-$' : '$') + Math.abs(round2(n)).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = n => (n < 0 ? '-$' : '$') + Math.abs(round2(n)).toLocaleString(LOC, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 // Cuánto cambia cada fondo con un movimiento
 function effect(m) {
   const d = { caja: 0, banco: 0 };

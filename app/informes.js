@@ -7,7 +7,7 @@ function recentMonths(n) {
   for (let i = 0; i < n; i++) { out.push(`${d.getFullYear()}-${pad(d.getMonth() + 1)}`); d.setMonth(d.getMonth() - 1); }
   return out;
 }
-const fmtMonth = m => capFirst(new Date(m + '-15T12:00:00').toLocaleDateString('es', { month: 'long', year: 'numeric' }));
+const fmtMonth = m => capFirst(new Date(m + '-15T12:00:00').toLocaleDateString(LOC, { month: 'long', year: 'numeric' }));
 // Del 1 al 20 normalmente se informa el mes anterior
 const defaultMonth = () => recentMonths(2)[new Date().getDate() <= 20 ? 1 : 0];
 const monthSelect = (months, value, onchange) => h('select', { onchange: e => onchange(e.target.value) },
@@ -24,7 +24,7 @@ const auxIn = (pr, month) => !!pr && pr.tipo === 'aux' && (!(pr.auxMeses || []).
 const groupFor = (pr, month) => pr && pr.tipo === 'reg' ? 'reg' : auxIn(pr, month) ? 'aux' : 'pub';
 // Lo que fue en un mes: manda su ficha en Hermanos; sin ficha (perfil borrado), lo que dice su informe
 const monthKind = (pid, month, r) => profById(pid) ? groupFor(profById(pid), month) : (r && r.grupo) || 'pub';
-const shortMonth = m => new Date(m + '-15T12:00:00').toLocaleDateString('es', { month: 'short' }).replace('.', '');
+const shortMonth = m => new Date(m + '-15T12:00:00').toLocaleDateString(LOC, { month: 'short' }).replace('.', '');
 // Etiqueta para Hermanos y Grupos
 function pioneerTag(pr) {
   if (pr.tipo === 'reg') return 'Precursor regular';
@@ -271,7 +271,7 @@ const REPORT_SECTIONS = [
   { k: 'pub', title: 'PUBLICADORES', col: 'ACTIVIDAD', head: 'A9D08E', name: 'A9D08E' },
   { k: 'reg', title: 'PRECURSORES REGULARES', col: 'HORAS', head: 'BDD7EE', name: 'BDD7EE' },
   { k: 'aux', title: 'PRECURSORES AUXILIARES', col: 'HORAS', head: 'FFF2CC', name: 'FFE699' }];
-const monthName = m => new Date(m + '-15T12:00:00').toLocaleDateString('es', { month: 'long' });
+const monthName = m => new Date(m + '-15T12:00:00').toLocaleDateString(LOC, { month: 'long' });
 // Los grupos de servicio en orden ("Grupo 2" antes que "Grupo 10"), con su número y color
 function serviceGroupInfo() {
   const groups = [...(FB_CONFIG ? nube.grupos : [])].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es', { numeric: true }));

@@ -893,3 +893,8 @@ a.btn { text-decoration: none; }
   .ed-tools .btn.primary { grid-column: 1 / -1; order: -1; }
 }
 @media (max-width: 560px) { table.stats:not(.cards) th, table.stats:not(.cards) td { padding: 7px 6px; } }
+
+/* Idioma en la pantalla de entrada */
+.lang-pick { display: flex; justify-content: center; gap: 4px; margin-top: 10px; }
+.lang-pick .linkbtn { font-size: 13px; color: var(--muted); }
+.lang-pick .linkbtn.on { color: var(--accent); font-weight: 600; }

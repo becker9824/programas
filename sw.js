@@ -11,6 +11,8 @@ const FILES = [
   './app/estilos.css',
   './app/extras.js',
   './app/ayuda.js',
+  './app/idiomas.js',
+  './app/traducciones.js',
   './app/cronometro.js',
   './app/informes.js',
   './app/jw.js',
