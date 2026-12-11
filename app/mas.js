@@ -529,7 +529,7 @@ function openKiosk() {
     const w = weeks.find(x => lastDay(x) >= t), out = [];
     if (w) {
       const names = r => ['a', 'b', 'xa', 'xb'].filter(k => r[k]).map(k => (r.labels[k] ? r.labels[k] + ': ' : '') + r[k].n).join(' · ');
-      out.push(h('div', { class: 'k-slide' }, h('div', { class: 'k-kicker' }, 'Reunión de entre semana'), h('h2', null, w.meeting),
+      out.push(h('div', { class: 'k-slide' }, h('div', { class: 'k-kicker' }, 'Reunión de entre semana'), h('h2', null, meetingText(w)),
         h('div', { class: 'k-rows' }, w.rows.filter(r => r.kind !== 'song' || names(r)).slice(0, 14).map(r => h('div', { class: 'k-row' },
           h('span', { class: 'k-time' }, r.time), h('span', { class: 'k-t' }, r.t), h('span', { class: 'k-n' }, names(r)))))));
       const fin = (w.mec || []).find(m => m.mtg === 'fin');

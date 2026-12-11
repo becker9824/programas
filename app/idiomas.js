@@ -55,7 +55,12 @@ function trCore(s) {
   if (r == null) {
     // sin emoji, viñetas o signos al principio, y sin “:”, “…” o “.” al final
     const m2 = core.match(/^([^\p{L}\p{N}¿¡“"(]*)([\s\S]*?)([\s:.…,;)”"]*)$/u);
-    if (m2 && (m2[1] || m2[3]) && m2[2]) { const r2 = trOne(m2[2]); if (r2 != null) r = m2[1] + r2 + m2[3]; }
+    if (m2 && m2[1] && m2[2]) { const r1 = trOne(m2[2] + m2[3]); if (r1 != null) r = m2[1] + r1; }
+    if (r == null && m2 && (m2[1] || m2[3]) && m2[2]) { const r2 = trOne(m2[2]); if (r2 != null) r = m2[1] + r2 + m2[3]; }
+  }
+  if (r == null && core.includes(' · ')) { // partes unidas con “ · ”: cada una por su lado
+    const ps = core.split(' · '); const tp = ps.map(x => t(x));
+    if (tp.some((x, i) => x !== ps[i])) r = tp.join(' · ');
   }
   if (r == null && /[.!?]\s+\S/.test(core)) { // varias oraciones juntas: cada una por su lado
     const ss = core.split(/(?<=\p{L}{2}[.!?])\s+/u); const ts = ss.map(x => trOne(x));

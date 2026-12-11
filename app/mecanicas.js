@@ -217,7 +217,7 @@ function renderHome() {
   const tiles = [];
 
   const next = weeks.find(w => (w.day || addDays(w.date, 6)) >= today);
-  tiles.push(next ? tile('list', 'Próxima reunión', next.meeting.replace(/ de \d{4}$/, ''), next.title, () => go({ name: 'list' }))
+  tiles.push(next ? tile('list', 'Próxima reunión', meetingText(next, false), next.title, () => go({ name: 'list' }))
     : tile('list', 'Reuniones', 'Sin programa publicado', null, () => go({ name: 'list' })));
 
   // Informe del mes: se revisa si ya lo envió

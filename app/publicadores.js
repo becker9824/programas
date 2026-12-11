@@ -10,7 +10,7 @@ function myAssignments(weeks) {
     if ((w.day || addDays(w.date, 6)) >= today) for (const r of w.rows) for (const k of ['a', 'b', 'xa', 'xb']) {
       if (!r[k] || r[k].id !== pid) continue;
       const other = r[mateSlot(k)];
-      out.push({ key: r.id && `${w.id}|${r.id}|${k}`, day: w.day || w.date, title: r.t, when: `${w.meeting} · ${r.time}`, role: r.labels[k] || '', with: other ? other.n : '', detail: r.detail });
+      out.push({ key: r.id && `${w.id}|${r.id}|${k}`, day: w.day || w.date, title: r.t, when: `${meetingText(w)} · ${r.time}`, role: r.labels[k] || '', with: other ? other.n : '', detail: r.detail });
     }
     if (w.fin && w.fin.oradorId === pid && w.fin.day >= today)
       out.push({ key: `${w.id}|fin|orador`, day: w.fin.day, title: `Discurso público${w.fin.tema ? ': ' + w.fin.tema : ''}`, when: `Reunión del fin de semana · ${capFirst(toDate(w.fin.day).toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' }))}`, role: '', with: '', detail: '' });
@@ -83,7 +83,7 @@ function publicWeekCard(w, open) {
   if (FB_CONFIG && isElder() && (w.rows || []).length) body.push(h('div', { class: 'row', style: { marginTop: '10px' } },
     h('button', { class: 'btn', onclick: () => openMeetingTimer(timerFromPublic(w), w.title) }, '⏱ Cronómetro de la reunión')));
   return h('details', { class: 'card vweek ' + themeClass(), open: open || null },
-    h('summary', null, h('strong', null, w.title), h('span', { class: 'muted small-text' }, ' · ' + w.meeting),
+    h('summary', null, h('strong', null, w.title), h('span', { class: 'muted small-text' }, ' · ' + meetingText(w)),
       FB_CONFIG ? eventsBetween(w.date, addDays(w.date, 6)).map(e => [' ', eventChip(e)]) : null),
     h('div', { class: 'vbody' }, body));
 }

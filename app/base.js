@@ -202,6 +202,8 @@ function weekLabel(monday) {
 // Una semana puede tener su propio día (por ejemplo, la visita del superintendente: martes)
 const meetingDate = p => addDays(p.date, p.meetingDay != null ? p.meetingDay : state.settings.meetingDay);
 const fmtMeeting = (p, loc = LOC) => capFirst(toDate(meetingDate(p)).toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
+// Fecha de la reunión publicada, en el idioma de quien la ve (lo guardado en 'meeting' queda en español)
+const meetingText = (w, year = true) => w.day ? capFirst(toDate(w.day).toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long', ...(year ? { year: 'numeric' } : {}) })) : (w.meeting || '');
 function fmtTime(m) { const h24 = Math.floor(m / 60) % 24; return `${((h24 + 11) % 12) + 1}:${pad(m % 60)}`; }
 
 // Siluetas mientras carga: se nota lo que viene, sin pantalla en blanco
