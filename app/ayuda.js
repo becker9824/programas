@@ -50,7 +50,7 @@ const AYUDA = {
   "territorios": { "t": "Territorios", "que": "Las tarjetas de territorio en el mapa y quién trabaja cada una.",
     "pasos": ["En “Mis tarjetas” salen las que te asignaron.", "Al llegar toca “Empezar salida con GPS”: graba lo que recorren.", "Los colores dicen cómo va cada tarjeta: disponible, asignada o terminada."] },
   "settings": { "t": "Ajustes", "que": "Cómo se ve la app y tus preferencias.",
-    "pasos": ["“Vista fácil” y “Tamaño de letra” para leer mejor.", "Activa los avisos para recibir recordatorios de tus asignaciones.", "“Ver la guía de la app” repite la guía de bienvenida."] }
+    "pasos": ["“Vista fácil” y “Tamaño de letra” para leer mejor.", "Activa los avisos para recibir recordatorios de tus asignaciones.", "“Ver la guía de la app” repite la guía de bienvenida.", "Elige el idioma: español, inglés o portugués."] }
 };
 // Pasos que ve esta persona (los de su función, solo si la tiene)
 function helpSteps(v) {
