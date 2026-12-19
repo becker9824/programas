@@ -42,7 +42,7 @@ const AYUDA = {
   "arreglos": { "t": "Arreglos", "que": "Salidas de predicación, predicación pública y limpieza del Salón.",
     "pasos": ["Mira dónde y cuándo son las salidas de predicación.", "En predicación pública toca un turno con lugar para apuntarte.", "Abajo sale qué grupo limpia el Salón cada semana."] },
   "visita": { "t": "Visita del superintendente", "que": "Todo lo de la visita del superintendente de circuito (SC).",
-    "pasos": ["Aquí ves las fechas, el programa de la semana y las salidas de predicación.", "Los ancianos agregan la visita con “+ Preparar una visita”.", "“Ajustar el programa para la visita” pone solo sus discursos, su nombre y la oración final."] },
+    "pasos": ["Aquí ves las fechas, el programa de la semana y las salidas de predicación.", "Los ancianos agregan la visita con “+ Preparar una visita”.", "“Ajustar el programa para la visita” pone solo sus discursos, su nombre y la oración final.", "“🗞️ Tríptico para imprimir” hace un folleto con todo el programa y las comidas: imprímelo por las dos caras (volteando por el borde corto) y dóblalo en tres."] },
   "cuentas": { "t": "Cuentas", "que": "Entradas, salidas y saldo de la congregación (efectivo y banco).",
     "pasos": ["“+ Entrada” o “− Salida” para anotar dinero que entra o sale.", "El saldo se calcula solo.", "Los movimientos quedan ordenados por mes."] },
   "privacidad": { "t": "Privacidad", "que": "Datos del responsable de la privacidad y solicitudes de los hermanos.",
