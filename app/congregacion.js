@@ -676,7 +676,7 @@ function renderCalendar() {
       return h('div', { class: 'cal-day' + (d.slice(0, 7) !== month ? ' out' : '') + (d === today ? ' today' : ''),
         onclick: editor ? () => openEventDialog(null, d) : null },
         h('span', { class: 'cal-num' }, String(+d.slice(8))),
-        evs.map(e => h('span', { class: 'cal-ev', style: { '--ev': evColor(e) }, title: evTitle(e),
+        evs.map(e => h('span', { class: 'cal-ev', menu: editor ? () => menuEvento(e) : null, style: { '--ev': evColor(e) }, title: evTitle(e),
           onclick: x => { x.stopPropagation(); if (editor) openEventDialog(e); } }, evTitle(e))));
     }));
   const upcoming = nube.eventos.filter(e => (e.hasta || e.desde) >= today).sort((a, b) => a.desde.localeCompare(b.desde)).slice(0, 12);
@@ -693,7 +693,7 @@ function renderCalendar() {
       grid),
     h('h2', { class: 'group' }, 'Próximos'),
     h('div', { class: 'card', style: { padding: '4px 14px' } },
-      upcoming.length ? upcoming.map(e => h('div', { class: 'urow', style: { cursor: editor ? 'pointer' : null }, onclick: editor ? () => openEventDialog(e) : null },
+      upcoming.length ? upcoming.map(e => h('div', { class: 'urow', menu: editor ? () => menuEvento(e) : null, style: { cursor: editor ? 'pointer' : null }, onclick: editor ? () => openEventDialog(e) : null },
         h('span', { class: 'ev-dot', style: { background: evColor(e) } }),
         h('div', { class: 'info' }, h('strong', null, evTitle(e)), h('div', { class: 'small-text muted' }, fmtRange(e) + (e.notas ? ' · ' + e.notas : '')))))
         : h('div', { class: 'empty' }, 'No hay eventos próximos.')));
@@ -854,7 +854,7 @@ function renderArrangements() {
     h('div', { class: 'card', style: { padding: '4px 14px' } },
       byDay.length ? byDay.map(([d, list]) => h('div', { class: 'out-day' },
         h('div', { class: 'out-dayname' }, d),
-        list.map(o => h('div', { class: 'urow', style: { cursor: outEditor ? 'pointer' : null }, onclick: outEditor ? () => openOutingDialog(o) : null },
+        list.map(o => h('div', { class: 'urow', menu: outEditor ? () => [['Editar…', () => openOutingDialog(o)], null, ['Borrar…', () => borrarDesde(() => openOutingDialog(o)), 'danger']] : null, style: { cursor: outEditor ? 'pointer' : null }, onclick: outEditor ? () => openOutingDialog(o) : null },
           h('strong', { class: 'out-time' }, fmtHora(o.hora)),
           h('div', { class: 'info' }, h('strong', null, o.lugar), o.tipo ? h('span', { class: 'tag-fam' }, o.tipo) : null,
             o.fecha ? h('span', { class: 'tag-fam' }, 'Solo el ' + fmtShort(o.fecha)) : null,

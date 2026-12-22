@@ -208,7 +208,7 @@ function renderShepherding() {
       h('button', { class: pastoreoFilter === k ? 'on' : '', onclick: () => { pastoreoFilter = k; fill(); } }, l)));
     tbody.replaceChildren(...(rows.length ? rows.map(({ pr, v }) => {
       const mo = monthsAgo(v), grp = grupoOf(pr.id);
-      return h('tr', { onclick: () => openVisitsDialog(pr) },
+      return h('tr', { menu: () => [['Ver visitas', () => openVisitsDialog(pr)], ['Anotar una visita…', () => openVisitDialog(pr, null)], ['Copiar nombre', () => copiarTexto(pr.name)]], onclick: () => openVisitsDialog(pr) },
         h('td', null, h('strong', null, pr.name), grp ? h('div', { class: 'small-text muted' }, grp.nombre) : null),
         h('td', null, v ? fmtShort(v.fecha) : '—', v && v.quien ? h('div', { class: 'small-text muted' }, v.quien) : null),
         h('td', null, h('span', { class: 'badge ' + (mo === Infinity ? 's-recent' : mo >= 6 ? 's-dup' : 's-stale') },

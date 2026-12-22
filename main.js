@@ -1,9 +1,10 @@
 // Programa de escritorio: muestra la app en su propia ventana y consulta la
 // Guía de actividades en wol.jw.org (hace lo mismo que servidor.ps1, pero dentro del programa).
-const { app, BrowserWindow, Menu, dialog, net, protocol, shell } = require('electron');
+const { app, BrowserWindow, Menu, clipboard, dialog, ipcMain, nativeTheme, net, protocol, screen, shell } = require('electron');
 const { autoUpdater } = require('electron-updater');
 const path = require('node:path');
 const fs = require('node:fs/promises');
+const fsSync = require('node:fs');
 
 const ROOT = __dirname;
 // Prueba de pantallas: siempre en una carpeta nueva (sin sesión ni datos de antes)
@@ -164,7 +165,7 @@ function checkUpdates(win) {
     const { response } = await dialog.showMessageBox(win, {
       type: 'info', title: 'Actualización lista',
       message: `Ya se descargó la versión ${info.version} de Programas.`,
-      detail: 'Al reiniciar, el programa se cierra y aparece el instalador con su barra de avance. '
+      detail: novedadesDe(info) + 'Al reiniciar, el programa se cierra y aparece el instalador con su barra de avance. '
         + 'Puede tardar unos minutos; no apagues la computadora. Al terminar, el programa se abre solo. Tus datos no se borran.',
       buttons: ['Reiniciar ahora', 'Más tarde'], defaultId: 0, cancelId: 1,
     });
@@ -176,17 +177,84 @@ function checkUpdates(win) {
   autoUpdater.checkForUpdates().catch(() => {});
 }
 
+// Lo que trae la versión nueva (las notas de GitHub, que salen de app/novedades.js), en texto simple
+function novedadesDe(info) {
+  const notas = Array.isArray(info.releaseNotes) ? info.releaseNotes.map(n => n.note).join('\n') : info.releaseNotes || '';
+  const texto = decodeHtml(String(notas).replace(/<li>/gi, '• ').replace(/<\/(li|p)>|<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '')).replace(/\n\s*\n+/g, '\n').trim();
+  return texto ? 'Qué trae:\n' + texto.slice(0, 700) + '\n\n' : '';
+}
+
+// ---------- como un programa de Windows: menú de arriba, clic derecho y tamaño de la ventana ----------
+const orden = (win, ...a) => win.webContents.send('orden', ...a);
+function menuPrincipal(win, secciones = []) {
+  const ir = secciones.slice(0, 40).map((x, i) => ({ label: String(x.t).slice(0, 60), accelerator: i < 9 ? 'CmdOrCtrl+' + (i + 1) : undefined, click: () => orden(win, 'ir', String(x.v)) }));
+  const dentro = ir.length > 0;
+  Menu.setApplicationMenu(Menu.buildFromTemplate([
+    { label: '&Archivo', submenu: [
+      { label: 'Nuevo hermano…', accelerator: 'CmdOrCtrl+N', enabled: secciones.some(x => x.v === 'people'), click: () => orden(win, 'hermano') },
+      { label: 'Nuevo anuncio…', accelerator: 'CmdOrCtrl+Shift+N', enabled: secciones.some(x => x.v === 'people'), click: () => orden(win, 'anuncio') },
+      { type: 'separator' }, { label: 'Ajustes', accelerator: 'CmdOrCtrl+,', enabled: dentro, click: () => orden(win, 'ir', 'settings') },
+      { type: 'separator' }, { label: 'Salir', accelerator: 'Alt+F4', click: () => app.quit() }] },
+    { label: '&Edición', submenu: [{ label: 'Deshacer', role: 'undo' }, { label: 'Rehacer', role: 'redo' }, { type: 'separator' }, { label: 'Cortar', role: 'cut' }, { label: 'Copiar', role: 'copy' }, { label: 'Pegar', role: 'paste' },
+      { label: 'Seleccionar todo', role: 'selectAll' }, { type: 'separator' }, { label: 'Buscar…', accelerator: 'CmdOrCtrl+F', enabled: dentro, click: () => orden(win, 'buscar') }] },
+    { label: '&Ver', submenu: [{ label: 'Acercar', accelerator: 'CmdOrCtrl+Plus', role: 'zoomIn' }, { label: 'Alejar', role: 'zoomOut' }, { label: 'Tamaño normal', role: 'resetZoom' }, { type: 'separator' },
+      { label: 'Pantalla completa', role: 'togglefullscreen' }, { label: 'Volver a cargar', accelerator: 'F5', click: () => win.reload() }] },
+    ...(dentro ? [{ label: '&Ir a', submenu: ir }] : []),
+    { label: 'A&yuda', submenu: [{ label: 'Ayuda de esta pantalla', accelerator: 'F1', enabled: dentro, click: () => orden(win, 'ayuda') }, { label: 'Novedades', click: () => orden(win, 'novedades') }, { type: 'separator' }, { label: 'Versión ' + app.getVersion(), enabled: false }] },
+  ]));
+}
+function clicDerecho(win) {
+  const mia = e => e.senderFrame && e.senderFrame.url.startsWith('app://programas/'); // solo la página del programa
+  ipcMain.on('secciones', (e, items) => { if (mia(e) && Array.isArray(items)) menuPrincipal(win, items.filter(x => x && x.v && x.t)); });
+  // Menú de un renglón: lo arma la página (app/escritorio.js) y aquí se muestra como menú de Windows
+  ipcMain.handle('menu', (e, items) => new Promise(listo => {
+    if (!mia(e) || !Array.isArray(items)) return listo(-1);
+    let i = -1;
+    Menu.buildFromTemplate(items.slice(0, 40).map((x, k) => x ? { label: String(x.t).slice(0, 80).replace(/&/g, '&&'), click: () => { i = k; } } : { type: 'separator' }))
+      .popup({ window: win, callback: () => setTimeout(() => listo(i), 0) });
+  }));
+  // Al escribir, sobre texto marcado y sobre enlaces: cortar, copiar, pegar…
+  win.webContents.on('context-menu', (e, p) => {
+    const m = [];
+    if (p.misspelledWord) { for (const s of p.dictionarySuggestions.slice(0, 5)) m.push({ label: s, click: () => win.webContents.replaceMisspelling(s) });
+      m.push({ label: 'Agregar al diccionario', click: () => win.webContents.session.addWordToSpellCheckerDictionary(p.misspelledWord) }, { type: 'separator' }); }
+    if (/^(https?|mailto|tel):/i.test(p.linkURL)) m.push({ label: 'Abrir enlace', click: () => shell.openExternal(p.linkURL) }, { label: 'Copiar enlace', click: () => clipboard.writeText(p.linkURL.replace(/^(mailto|tel):/i, '')) }, { type: 'separator' });
+    if (p.isEditable) m.push({ label: 'Deshacer', role: 'undo', enabled: p.editFlags.canUndo }, { type: 'separator' }, { label: 'Cortar', role: 'cut', enabled: p.editFlags.canCut }, { label: 'Copiar', role: 'copy', enabled: p.editFlags.canCopy },
+      { label: 'Pegar', role: 'paste', enabled: p.editFlags.canPaste }, { type: 'separator' }, { label: 'Seleccionar todo', role: 'selectAll' });
+    else if (p.selectionText.trim()) m.push({ label: 'Copiar', role: 'copy' });
+    while (m.length && m[m.length - 1].type === 'separator') m.pop();
+    if (m.length) Menu.buildFromTemplate(m).popup({ window: win });
+  });
+}
+// La ventana abre como se dejó (tamaño, lugar y si estaba maximizada)
+const VENTANA = () => path.join(app.getPath('userData'), 'ventana.json');
+function ventanaGuardada() {
+  try {
+    const v = JSON.parse(fsSync.readFileSync(VENTANA(), 'utf8')), b = { x: v.x, y: v.y, width: v.width, height: v.height };
+    if (!Object.values(b).every(Number.isInteger) || b.width < 420 || b.height < 500) return {};
+    const a = screen.getDisplayMatching(b).workArea; // si ya no está ese monitor, abre en el principal
+    const seVe = b.x < a.x + a.width - 100 && b.x + b.width > a.x + 100 && b.y >= a.y - 10 && b.y < a.y + a.height - 100;
+    return { bounds: seVe ? b : { width: b.width, height: b.height }, max: !!v.max };
+  } catch (e) { return {}; }
+}
+
 // Entrar con enlace al correo: la página web abre programas://entrar?l=… y Windows se lo pasa al programa
 const isLink = a => /^programas:/i.test(a);
 const sendLink = (win, url) => win.webContents.executeJavaScript(`receiveLink(${JSON.stringify(url)})`).catch(() => {});
 
 function createWindow() {
+  const prueba = process.argv.includes('--prueba') || process.argv.includes('--pantallas'), antes = prueba ? {} : ventanaGuardada();
   const win = new BrowserWindow({
-    width: 1280, height: 860, minWidth: 420, minHeight: 500,
-    title: 'Programas', icon: path.join(ROOT, 'icon.png'), autoHideMenuBar: true,
-    show: !process.argv.includes('--prueba') && !process.argv.includes('--pantallas'),
-    webPreferences: { contextIsolation: true, sandbox: true },
+    width: 1280, height: 860, ...antes.bounds, minWidth: 420, minHeight: 500,
+    title: 'Programas', icon: path.join(ROOT, 'icon.png'), show: false,
+    backgroundColor: nativeTheme.shouldUseDarkColors ? '#0c111c' : '#f4f6fb', // sin destello blanco al abrir
+    webPreferences: { contextIsolation: true, sandbox: true, preload: path.join(ROOT, 'preload.js') },
   });
+  if (!prueba) {
+    win.once('ready-to-show', () => antes.max ? win.maximize() : win.show());
+    win.on('close', () => { try { fsSync.writeFileSync(VENTANA(), JSON.stringify({ ...win.getNormalBounds(), max: win.isMaximized() })); } catch (e) {} });
+  }
+  menuPrincipal(win); clicDerecho(win);
   win.loadURL(START_URL);
   // Enlaces externos se abren en el navegador normal
   win.webContents.setWindowOpenHandler(({ url }) => {
@@ -211,7 +279,6 @@ if (!app.requestSingleInstanceLock()) {
     if (win && link) sendLink(win, link);
   });
   app.whenReady().then(() => {
-    Menu.setApplicationMenu(null);
     protocol.handle('app', handleRequest);
     checkUpdates(createWindow());
   });

@@ -966,7 +966,7 @@ function renderTerritories() {
         h('thead', null, h('tr', null, ['Tarjeta', 'Territorio', 'Colonia', 'Estado', 'Asignado a', 'Desde', `Completado ${terr.year}`, `Salidas ${terr.year}`].map(x => h('th', null, x)))),
         h('tbody', null, shown.length ? shown.map(t => {
           const s = stats.get(t.id), e = estadoDe(t, base);
-          return h('tr', { onclick: () => select(t.id), style: t.id === terr.selected ? { background: 'var(--surface-2)' } : null },
+          return h('tr', { menu: () => [['Abrir', () => select(t.id)], canTerritories() ? [e === 'asignado' ? 'Cambiar capitán…' : 'Asignar…', () => openAssignDialog(t)] : false, e === 'asignado' && canTerritories() ? ['Quitar asignación', () => unassignTerritory(t), 'danger'] : false], onclick: () => select(t.id), style: t.id === terr.selected ? { background: 'var(--surface-2)' } : null },
             h('td', null, h('strong', null, t.numero)), h('td', null, t.territorio || '—'), h('td', null, t.nombre || '—'),
             h('td', null, h('span', { class: 'badge', style: { background: TERR[e].color, color: '#fff' } }, TERR[e].label)),
             h('td', null, e === 'asignado' ? t.asignadoA : '—'),

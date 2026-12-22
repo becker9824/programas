@@ -910,3 +910,21 @@ a.btn { text-decoration: none; }
 /* Actualizar con fichas de NWS */
 .ficha-row { display: flex; gap: 10px; align-items: flex-start; padding: 10px 2px; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; color: var(--text); font-size: 14px; }
 .ficha-ask { background: var(--accent-2); border-radius: 12px; padding: 10px 12px; margin: 6px 0; border-bottom: 0; }
+
+/* Novedades de la actualización: aviso chico, una sola vez */
+.nov-aviso { position: fixed; right: 18px; bottom: 18px; z-index: 60; width: min(340px, calc(100vw - 32px)); padding: 12px 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); color: var(--text); box-shadow: var(--shadow-lg); font-size: 13px; }
+.nov-t { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.nov-aviso ul, .nov-lista ul { margin: 6px 0; padding-left: 18px; } .nov-aviso li { margin: 3px 0; color: var(--muted); line-height: 1.4; } .nov-lista li { margin: 4px 0; }
+.nov-x { width: 34px; height: 34px; margin: -6px -8px -6px 0; border: 0; border-radius: 8px; background: none; color: var(--muted); font-size: 20px; line-height: 1; cursor: pointer; } .nov-x:hover { background: var(--surface-2); }
+.nov-lista section { padding: 10px 0; border-top: 1px solid var(--border); } .nov-row { margin: 8px 0; }
+@media (max-width: 760px) { .nov-aviso { right: 16px; bottom: calc(96px + env(safe-area-inset-bottom)); } }
+
+/* Clic derecho (en la web; en el programa de PC es el menú de Windows) */
+.ctx-menu { position: fixed; z-index: 9999; min-width: 200px; max-width: 320px; padding: 5px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); box-shadow: var(--shadow-lg); }
+.ctx-menu button { display: block; width: 100%; padding: 8px 12px; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; font-size: 14px; text-align: left; cursor: default; }
+.ctx-menu button:is(:hover, :focus-visible) { background: var(--accent-2); outline: 0; } .ctx-menu .danger { color: var(--red); } .ctx-menu hr { margin: 5px 6px; border: 0; border-top: 1px solid var(--border); }
+.ctx-on { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* Programa de PC: como cualquier programa de Windows, los botones y títulos no se marcan como texto */
+.pc :is(header, .tabbar, button, .btn, h1, h2, th, .tile, .pan-escena, label) { user-select: none; -webkit-user-select: none; }
+.pc :is(button, .btn, .tile, tr) { cursor: default; }

@@ -176,7 +176,7 @@ function congregationReports() {
     const list = f ? people.filter(p => text(p).includes(f)) : people;
     tableBox.replaceChildren(h('div', { class: 'tablewrap' }, h('table', { class: 'stats cards' },
       h('thead', null, h('tr', null, ['Nombre', 'Nombramiento', 'Este mes fue', 'Estado del informe', '¿Participó?', 'Horas', 'Cursos', 'Notas'].map(t => h('th', null, t)))),
-      h('tbody', null, list.length ? list.map(p => h('tr', { onclick: () => open(p), title: 'Tocar para capturar o corregir' },
+      h('tbody', null, list.length ? list.map(p => h('tr', { menu: () => [['Capturar o corregir…', () => open(p)]], onclick: () => open(p), title: 'Tocar para capturar o corregir' },
         h('td', null, h('strong', null, p.nombre)),
         h('td', { class: 'small-text' }, (profById(p.id) || {}).nombramiento ? nomLabel(profById(p.id).nombramiento) : h('span', { class: 'muted' }, '—')),
         h('td', { class: 'small-text' }, grupoLabel(kindOf(p))),

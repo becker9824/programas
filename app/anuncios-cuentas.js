@@ -259,7 +259,7 @@ function renderAccounts() {
   const rows = inMonth.map(m => {
     const d = effect(m); run += d.caja + d.banco;
     const cell = v => h('td', { style: { color: v > 0 ? 'var(--green)' : v < 0 ? 'var(--red)' : 'var(--muted)', whiteSpace: 'nowrap' } }, v ? (v > 0 ? '+' : '') + money(v) : '—');
-    return h('tr', { onclick: () => openMovementDialog(m.tipo, m, month), title: 'Tocar para editar o borrar' },
+    return h('tr', { menu: () => [['Editar…', () => openMovementDialog(m.tipo, m, month)], null, ['Borrar…', () => borrarDesde(() => openMovementDialog(m.tipo, m, month)), 'danger']], onclick: () => openMovementDialog(m.tipo, m, month), title: 'Tocar para editar o borrar' },
       h('td', { style: { whiteSpace: 'nowrap' } }, fmtShort(m.fecha)),
       h('td', null, h('strong', null, m.descripcion || catLabel(m.tipo, m.categoria)), h('div', { class: 'muted small-text' }, catLabel(m.tipo, m.categoria))),
       cell(d.caja), cell(d.banco), h('td', { style: { whiteSpace: 'nowrap' } }, money(run)));

@@ -232,6 +232,7 @@ function render() {
   if (render.last !== view.name) { render.last = view.name; app.classList.remove('page-in'); void app.offsetWidth; app.classList.add('page-in'); }
   const program = !FB_CONFIG || can('programa');
   panoramaFondo();
+  if (!render.nov) { render.nov = true; setTimeout(avisoNovedades, 2500); }
   if (view.name === 'inicio') { const home = renderHome(); return app.replaceChildren(panorama() && !homeEdit ? panoramaHome(home) : home); }
   if (view.name === 'congregacion') return app.replaceChildren(renderCongregacion());
   if (view.name === 'report') return app.replaceChildren(renderReport());
@@ -324,9 +325,11 @@ function renderList() {
   const dateI = h('input', { type: 'date', value: todayISO() });
 
   const card = p => {
-    const slots = slotsOf(p), filled = slots.filter(x => x.pid).length;
-    return h('div', { class: 'card pitem' },
-      h('input', { type: 'checkbox', title: 'Seleccionar para PDF', onchange: e => {
+    const slots = slotsOf(p), filled = slots.filter(x => x.pid).length; let box;
+    return h('div', { class: 'card pitem', menu: () => [['Abrir', () => go({ name: 'edit', id: p.id })], ['Programa PDF', () => downloadPDF([p])], ['Hojas de asignación', () => openSlipsDialog(p)],
+      [selected.has(p.id) ? 'Quitar de la selección' : 'Seleccionar para PDF', () => box.click()], null,
+      ['Eliminar semana…', () => { if (confirm(`¿Eliminar la semana “${p.title}”? Se perderán sus asignaciones.`)) { state.programs = state.programs.filter(x => x !== p); selected.delete(p.id); save(); render(); } }, 'danger']] },
+      box = h('input', { type: 'checkbox', title: 'Seleccionar para PDF', onchange: e => {
         e.target.checked ? selected.add(p.id) : selected.delete(p.id);
         pdfBtn.disabled = !selected.size;
         pdfBtn.textContent = selected.size ? `⬇ PDF de ${selected.size} semana${selected.size > 1 ? 's' : ''}` : '⬇ PDF de seleccionadas';
@@ -832,11 +835,12 @@ function renderPeople() {
       const acc = FB_CONFIG && isAdmin() ? memberOfProfile(x.pr.id) : null, grp = grupoOf(x.pr.id), c = contact(x.pr);
       const link = (href, text) => h('a', { href, target: href.startsWith('http') ? '_blank' : null, rel: 'noopener', onclick: e => e.stopPropagation() }, text);
       const phone = c.tel ? h('div', { class: 'small-text' }, '📞 ', link(telLink(c.tel), c.tel), ' · ', link(waLink(c.tel), 'WhatsApp')) : null;
-      if (!prog) return h('tr', { onclick: () => openProfileDialog(x.pr) },
+      const menu = () => menuHermano(x.pr);
+      if (!prog) return h('tr', { menu, onclick: () => openProfileDialog(x.pr) },
         h('td', null, h('strong', null, x.pr.name), x.pr.nombramiento ? h('span', { class: 'tag-fam', style: { color: 'var(--accent)' } }, nomLabel(x.pr.nombramiento)) : null, awayTag(x.pr), phone,
           c.dir ? h('div', { class: 'small-text muted' }, c.dir) : null),
         h('td', null, x.pr.sex === 'M' ? 'Masculino' : 'Femenino'), h('td', null, x.pr.age ?? '—'), h('td', { class: 'small-text' }, grp ? grp.nombre : '—'));
-      return h('tr', { onclick: () => openProfileDialog(x.pr) },
+      return h('tr', { menu, onclick: () => openProfileDialog(x.pr) },
         h('td', null, h('strong', null, x.pr.name),
           x.pr.nombramiento ? h('span', { class: 'tag-fam', style: { color: 'var(--accent)' } }, nomLabel(x.pr.nombramiento)) : null,
           x.pr.capitan ? h('span', { class: 'tag-fam' }, 'Capitán') : null,

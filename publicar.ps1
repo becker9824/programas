@@ -1,10 +1,14 @@
-# Publica una version nueva en GitHub Releases (npm run publicar -- "que cambio").
+﻿# Publica una version nueva en GitHub Releases (npm run publicar -- "que cambio").
 # Antes: subir "version" en package.json. Los programas instalados la descargan solos.
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
-$notas = if ($args.Count) { $args -join ' ' } else { "Version $version" }
 if ((Get-Content index.html -Raw) -notmatch "APP_VERSION = '$([regex]::Escape($version))'") { throw "APP_VERSION en index.html no es $version" }
+# Novedades: cada versión lleva su renglón en app/novedades.js (es lo que ven los hermanos). De ahí salen también las notas.
+$versionNativa = [regex]::Match((Get-Content 'E:\ProgramasAndroid\app\build.gradle.kts' -Raw), 'versionName = "([0-9.]+)"').Groups[1].Value
+if (-not $versionNativa) { throw 'No encontré la versión de la nativa' }
+node notas.js $version $versionNativa
+if ($LASTEXITCODE) { throw 'Faltan las novedades de esta versión en app/novedades.js' }
 
 Remove-Item dist\latest.yml, "dist\Programas-Setup-$version.*" -ErrorAction SilentlyContinue
 npm.cmd run instalador
@@ -20,9 +24,8 @@ cmd /c "cd /d $nativa && node armar.js 2>&1"
 if ($LASTEXITCODE -or -not (Test-Path "$nativa\Programas-nativa.apk")) { throw 'No se pudo crear el APK' }
 Copy-Item "$nativa\Programas-nativa.apk" dist\Programas.apk
 Copy-Item "$nativa\Programas-nativa.apk" dist\Programas-nativa.apk
-$versionNativa = [regex]::Match((Get-Content "$nativa\app\build.gradle.kts" -Raw), 'versionName = "([0-9.]+)"').Groups[1].Value
-if (-not $versionNativa) { throw 'No encontré la versión de la nativa' }
-[IO.File]::WriteAllText("$PSScriptRoot\dist\nativa.json", "{ `"version`": `"$versionNativa`" }")
+node notas.js $version $versionNativa nativa # dist\nativa.json: versión y novedades de Android
+if ($LASTEXITCODE) { throw 'No se pudo escribir nativa.json' }
 
 $archivos = "dist\Programas-Setup-$version.exe", "dist\Programas-Setup-$version.exe.blockmap", 'dist\latest.yml', 'dist\Programas.apk', 'dist\Programas-nativa.apk', 'dist\nativa.json'
 # La subida del instalador (~110 MB) a veces se corta: se reintenta hasta 3 veces.
@@ -32,7 +35,7 @@ $ErrorActionPreference = 'Continue' # que un aviso de gh no corte los reintentos
 for ($i = 1; $i -le 3 -and -not $listo; $i++) {
   # Por cmd: en PowerShell 5.1, el aviso "release not found" de gh detendría el script
   cmd /c "gh release view v$version >nul 2>nul"
-  if ($LASTEXITCODE) { gh release create "v$version" @archivos --title "Programas $version" --notes $notas }
+  if ($LASTEXITCODE) { gh release create "v$version" @archivos --title "Programas $version" --notes-file dist\notas.md }
   else { gh release upload "v$version" @archivos --clobber }
   $listo = -not $LASTEXITCODE
   if (-not $listo -and $i -lt 3) { Write-Host "Falló la subida, reintentando ($i)..."; Start-Sleep 10 }

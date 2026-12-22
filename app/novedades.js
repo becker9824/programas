@@ -1,0 +1,54 @@
+// Programas · Novedades: qué trae cada actualización. Al abrir por primera vez una versión nueva sale un aviso chico (una sola vez),
+// y en Ajustes → “Novedades” queda la lista. La app de Android usa la misma lista (armar.js la copia a assets/novedades.json).
+// CADA VERSIÓN QUE SE PUBLIQUE LLEVA SU RENGLÓN AQUÍ (publicar.ps1 no deja publicar sin él): lo más nuevo primero.
+//   v = versión de la web y la PC · a = versión de Android que salió con ella (sin "a" si Android no cambió)
+//   es/en/pt = frases cortas para los hermanos (sin tecnicismos) · aEs/aEn/aPt = lo de Android, si es distinto
+const NOVEDADES = [
+  { v: '1.60.0', a: '2.15.0', fecha: '2026-12-21',
+    es: ['En la computadora ya funciona el clic derecho: abre, copia o elimina desde ahí.', 'El programa de PC tiene menú arriba (Archivo, Edición, Ver, Ir a) y atajos de teclado.', 'Cada actualización te dirá aquí lo que cambió.'],
+    en: ['Right-click now works on the computer: open, copy or delete from there.', 'The PC program has a menu bar (File, Edit, View, Go to) and keyboard shortcuts.', 'Every update will tell you here what changed.'],
+    pt: ['No computador, o clique direito já funciona: abra, copie ou exclua por ali.', 'O programa de PC tem menu em cima (Arquivo, Editar, Exibir, Ir para) e atalhos de teclado.', 'Cada atualização vai dizer aqui o que mudou.'],
+    aEs: ['Nuevo diseño Panorama: el Salón, el paisaje y la congregación dibujados. Actívalo en Ajustes.', 'Cada actualización te dirá aquí lo que cambió.'],
+    aEn: ['New Panorama design: the hall, the landscape and the congregation, illustrated. Turn it on in Settings.', 'Every update will tell you here what changed.'],
+    aPt: ['Novo visual Panorama: o Salão, a paisagem e a congregação ilustrados. Ative em Configurações.', 'Cada atualização vai dizer aqui o que mudou.'] },
+  { v: '1.59.0', fecha: '2026-12-21',
+    es: ['Nuevo diseño Panorama, con el Salón y la congregación dibujados. Se elige en Ajustes.'],
+    en: ['New Panorama design, with the hall and the congregation illustrated. Choose it in Settings.'],
+    pt: ['Novo visual Panorama, com o Salão e a congregação ilustrados. Escolha em Configurações.'] },
+  { v: '1.58.0', fecha: '2026-12-20',
+    es: ['Al actualizar con fichas (ZIP), si dos nombres se parecen te pregunta si es el mismo hermano.'],
+    en: ['When updating from records (ZIP), it asks whether two similar names are the same person.'],
+    pt: ['Ao atualizar com fichas (ZIP), pergunta se dois nomes parecidos são o mesmo irmão.'] },
+  { v: '1.57.0', fecha: '2026-12-20',
+    es: ['En Hermanos puedes actualizar teléfonos, direcciones y contactos de emergencia con un ZIP de fichas en PDF.'],
+    en: ['In the people list you can update phones, addresses and emergency contacts from a ZIP of PDF records.'],
+    pt: ['Em Irmãos dá para atualizar telefones, endereços e contatos de emergência com um ZIP de fichas em PDF.'] },
+  { v: '1.56.1', fecha: '2026-12-19',
+    es: ['Corregido: la app vuelve a abrir en iPhone con iOS 15.'], en: ['Fixed: the app opens again on iPhones with iOS 15.'], pt: ['Corrigido: o app volta a abrir em iPhones com iOS 15.'] },
+];
+const novTexto = n => n[IDIOMA] || n.es;
+const novVista = v => { try { v ? localStorage.setItem('novedades', v) : 0; return localStorage.getItem('novedades'); } catch (e) { return APP_VERSION; } };
+function avisoNovedades() {
+  if (document.querySelector('.nov-aviso')) return;
+  const antes = novVista();
+  if (antes === APP_VERSION) return;
+  let usada = false; try { usada = Object.keys(localStorage).some(k => k === 'facil' || k.startsWith('guia-')); } catch (e) {}
+  const nuevas = NOVEDADES.filter(n => !newerVersion(n.v, APP_VERSION) && (antes ? newerVersion(n.v, antes) : n.v === APP_VERSION));
+  if (!nuevas.length || (!antes && !usada)) return novVista(APP_VERSION); // quien apenas empieza no tiene "novedades"
+  const lineas = nuevas.flatMap(novTexto), close = () => { novVista(APP_VERSION); box.remove(); };
+  const box = h('aside', { class: 'nov-aviso', role: 'status' },
+    h('div', { class: 'nov-t' }, h('strong', null, `Se actualizó a la versión ${APP_VERSION}`), h('button', { class: 'nov-x', title: 'Cerrar', 'aria-label': 'Cerrar', onclick: close }, '×')),
+    h('ul', { translate: 'no' }, lineas.slice(0, 3).map(x => h('li', null, x))),
+    h('button', { class: 'linkbtn', onclick: () => { close(); abrirNovedades(); } }, 'Ver todas las novedades'));
+  document.body.append(box);
+}
+function abrirNovedades() {
+  if (document.querySelector('dialog.nov-lista[open]')) return;
+  const dlg = h('dialog', { class: 'dlg nov-lista' },
+    h('div', { class: 'dlg-body' }, h('h3', null, 'Novedades'), NOVEDADES.filter(n => !newerVersion(n.v, APP_VERSION)).map(n => h('section', null,
+      h('div', { class: 'nov-v', translate: 'no' }, h('strong', null, n.v), ' ', h('small', { class: 'muted' }, fmtShort(n.fecha))), h('ul', { translate: 'no' }, novTexto(n).map(x => h('li', null, x)))))),
+    h('div', { class: 'dlg-foot' }, h('button', { class: 'btn primary', onclick: () => dlg.close() }, 'Cerrar')));
+  dlg.addEventListener('close', () => dlg.remove());
+  document.body.append(dlg); dlg.showModal(); dlg.querySelector('.dlg-foot .btn').focus({ focusVisible: false });
+}
+const novedadesRow = () => h('p', { class: 'muted small-text nov-row' }, `Versión ${APP_VERSION}`, ' · ', h('button', { class: 'linkbtn', onclick: abrirNovedades }, 'Novedades'));

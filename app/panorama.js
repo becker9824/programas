@@ -116,7 +116,7 @@ function cielo(H, noche) {
   return `<rect width="2000" height="800" fill="url(#pCielo§)"/>${s}<circle cx="${H.sun[0]}" cy="${H.sun[1]}" r="230" fill="url(#pHalo§)"/><circle cx="${H.sun[0]}" cy="${H.sun[1]}" r="${noche ? 34 : 46}" fill="${H.sun[2]}"/>
     <g class="pan-nubes">${nube(160, 120, 1.3)}${nube(560, 60, .8)}${nube(1180, 130, 1.1)}${nube(1720, 210, .9)}</g>`;
 }
-const cardon = (x, y, k, c) => `<g transform="translate(${x} ${y}) scale(${k})" fill="${c}"><rect x="-9" y="-120" width="18" height="122" rx="9"/><path d="M-9-48h-14c-8 0-12-5-12-12v-26a7 7 0 0114 0v20h12zM9-34h15c8 0 13-5 13-13v-34a7 7 0 00-14 0v29H9z"/><path d="M-3-114V0M3-114V0" stroke="#000" stroke-opacity=".18" stroke-width="1.500"/></g>`;
+const cardon = (x, y, k, c) => `<g transform="translate(${x} ${y}) scale(${k})" fill="${c}"><rect x="-9" y="-120" width="18" height="122" rx="9"/><path d="M-9-48h-14c-8 0-12-5-12-12v-26a7 7 0 0 1 14 0v20h12zM9-34h15c8 0 13-5 13-13v-34a7 7 0 0 0 -14 0v29H9z"/><path d="M-3-114V0M3-114V0" stroke="#000" stroke-opacity=".18" stroke-width="1.500"/></g>`;
 const palma = (x, y, k, c, t) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-5 0C-2-60 0-110 6-160l9 1C8-108 6-58 7 0z" fill="${t}"/><g fill="${c}"><path d="M10-160c-30-26-66-20-84 8 26-14 52-14 84-8z"/><path d="M10-160c30-26 66-20 84 8-26-14-52-14-84-8z"/><path d="M10-160c-22-36-56-40-76-26 30-2 52 6 76 26z"/><path d="M10-160c22-36 56-40 76-26-30-2-52 6-76 26z"/><path d="M10-160c-34 2-56 26-56 54 14-24 30-40 56-54z"/><path d="M10-160c34 2 56 26 56 54-14-24-30-40-56-54z"/><path d="M10-160c-4-26 2-46 14-58 4 22 0 40-14 58z"/></g></g>`;
 const arbusto = (x, y, k, c) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-50 0c-8-22 12-36 26-30 4-22 40-24 48-4 18-6 34 12 26 34z" fill="${c}"/><path d="M-30-8c4-12 14-16 22-14M2-14c6-10 16-12 24-8" stroke="#fff" stroke-opacity=".18" stroke-width="3" fill="none"/></g>`;
 function lejos(H) {
@@ -211,7 +211,7 @@ function renderCongregacion() {
   const ve = panVePerfiles(), all = ve ? [...state.profiles].sort((a, b) => a.name.localeCompare(b.name, 'es')) : [];
   const groups = PAN_GRUPOS.map(([k, t, f]) => [k, t, all.filter(f)]).filter(g => g[2].length);
   if (panTab !== 'todos' && !groups.some(g => g[0] === panTab)) panTab = 'todos';
-  const person = pr => h('button', { class: 'pan-person', onclick: () => openPersona(pr) }, htmlEl('pan-fig', figuraSVG(panFigura(pr))), h('span', { class: 'pan-name', translate: 'no' }, pr.corto || pr.name));
+  const person = pr => h('button', { class: 'pan-person', menu: () => menuHermano(pr), onclick: () => openPersona(pr) }, htmlEl('pan-fig', figuraSVG(panFigura(pr))), h('span', { class: 'pan-name', translate: 'no' }, pr.corto || pr.name));
   // En “Todos” cada quien sale una vez; en su grupo, siempre (un anciano precursor sale en los dos)
   const shown = panTab === 'todos' ? PAN_GRUPOS.map(([k, t]) => [k, t, all.filter(pr => panGrupo(pr) === k)]).filter(g => g[2].length) : groups.filter(g => g[0] === panTab);
   const tab = (k, t, n) => h('button', { class: panTab === k ? 'on' : '', 'aria-pressed': String(panTab === k), onclick: () => { panTab = k; render(); } }, t, h('b', null, n));

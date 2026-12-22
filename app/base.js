@@ -94,6 +94,7 @@ function h(tag, props, ...kids) {
     else if (k === 'style' && typeof v === 'object') {
       for (const [sk, sv] of Object.entries(v)) sk.startsWith('--') ? el.style.setProperty(sk, sv) : (el.style[sk] = sv);
     }
+    else if (k === 'menu') el._menu = v; // opciones del clic derecho (escritorio.js)
     else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
     else if (k === 'value' || k === 'checked') el[k] = v;
     else el.setAttribute(k, v === true ? '' : v);
