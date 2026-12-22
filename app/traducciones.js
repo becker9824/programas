@@ -2077,5 +2077,17 @@ const TR = {
 "El ZIP tiene contraseña. Descomprímelo y elige todos los PDF juntos.": ["The ZIP has a password. Extract it and choose all the PDFs together.","O ZIP tem senha. Extraia e escolha todos os PDF juntos."],
 "Este equipo no puede abrir ZIP. Descomprímelo y elige todos los PDF juntos, o hazlo en la computadora.": ["This device can't open ZIPs. Extract it and choose all the PDFs together, or do it on the computer.","Este aparelho não abre ZIP. Extraia e escolha todos os PDF juntos, ou faça no computador."],
 "No encontré fichas de hermanos. Deben ser los PDF “Información de Persona detallada” de NWS Desktop, en español.": ["I found no person records. They must be the “Información de Persona detallada” PDFs from NWS Desktop, in Spanish.","Não encontrei fichas. Devem ser os PDF “Información de Persona detallada” do NWS Desktop, em espanhol."],
-"“⬆ Actualizar con fichas (ZIP)” pone al día teléfonos, direcciones, contactos de emergencia y fechas con los PDF de NWS Desktop.": ["“⬆ Update from records (ZIP)” brings phones, addresses, emergency contacts and dates up to date with the NWS Desktop PDFs.","“⬆ Atualizar com fichas (ZIP)” atualiza telefones, endereços, contatos de emergência e datas com os PDF do NWS Desktop."]
+"“⬆ Actualizar con fichas (ZIP)” pone al día teléfonos, direcciones, contactos de emergencia y fechas con los PDF de NWS Desktop.": ["“⬆ Update from records (ZIP)” brings phones, addresses, emergency contacts and dates up to date with the NWS Desktop PDFs.","“⬆ Atualizar com fichas (ZIP)” atualiza telefones, endereços, contatos de emergência e datas com os PDF do NWS Desktop."],
+"¿Es el mismo hermano?": ["Is this the same person?","É a mesma pessoa?"],
+"En la ficha": ["In the record","Na ficha"],
+"En la app": ["In the app","No app"],
+"Sí, es el mismo": ["Yes, same person","Sim, é a mesma"],
+"No, es otro": ["No, someone else","Não, é outra"],
+"Sí a todos": ["Yes to all","Sim para todos"],
+"{0} por confirmar": ["{0} to confirm","{0} a confirmar"],
+"misma fecha de nacimiento": ["same date of birth","mesma data de nascimento"],
+"mismo teléfono": ["same phone","mesmo telefone"],
+"ojo: otra fecha de nacimiento": ["careful: different date of birth","atenção: outra data de nascimento"],
+"Estos nombres se parecen, pero no son iguales. Revisa cada uno.": ["These names are similar but not identical. Check each one.","Estes nomes são parecidos, mas não iguais. Confira cada um."],
+"¿Ya los revisaste? Se van a tomar los {0} como los mismos hermanos.": ["Have you checked them? All {0} will be treated as the same people.","Você já conferiu? Os {0} serão tratados como as mesmas pessoas."]
 };

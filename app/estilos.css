@@ -909,3 +909,4 @@ a.btn { text-decoration: none; }
 
 /* Actualizar con fichas de NWS */
 .ficha-row { display: flex; gap: 10px; align-items: flex-start; padding: 10px 2px; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; color: var(--text); font-size: 14px; }
+.ficha-ask { background: var(--accent-2); border-radius: 12px; padding: 10px 12px; margin: 6px 0; border-bottom: 0; }

@@ -59,13 +59,44 @@ function parseFicha(items) {
       phone(tels.find(s => /^m[oó]vil/i.test(s)) || tels[0] || ''), join(box(L['Dirección'], L.Correo, 105, 340))]]);
   return p ? { ...p, emergencia, emergenciaTel } : null;
 }
-// El hermano de la app: mismo nombre o, si no, el único que comparte todos los nombres de uno de los dos ("Ana Ruiz" y "Ana Ruiz Soto")
-function fichaMatch(name) {
-  const same = profByName(name);
-  if (same) return same;
-  const words = s => norm(s).split(/[\s,.-]+/).filter(w => w.length > 2 && !['del', 'las', 'los'].includes(w)), a = words(name);
-  const near = state.profiles.filter(p => { const b = words(p.name), [s, l] = a.length < b.length ? [a, b] : [b, a]; return s.length > 1 && s.every(w => l.includes(w)); });
-  return near.length === 1 ? near[0] : null;
+// ¿Quién es en la app? Con el mismo nombre se une solo; con uno parecido (le falta o le sobra un apellido, una letra distinta) se pregunta.
+const fichaWords = s => norm(s).split(/[^a-z0-9ñ]+/).filter(w => w.length > 1 && !['de', 'del', 'la', 'las', 'los', 'y'].includes(w));
+// Misma palabra o casi: hasta una letra de diferencia (Gonzales/González, Jhon/John)
+function sameWord(a, b) {
+  if (a === b) return true;
+  if (Math.min(a.length, b.length) < 4 || Math.abs(a.length - b.length) > 1) return false;
+  let i = 0, j = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  while (j < Math.min(a.length, b.length) - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++;
+  const x = a.slice(i, a.length - j), y = b.slice(i, b.length - j);
+  return x.length + y.length <= 2 && x.length < 2 && y.length < 2 || (x.length === 2 && x === y[1] + y[0]);
+}
+// Qué tanto se parece la ficha a un hermano de la app: null si no; si sí, { score, sure, why }
+function fichaScore(f, prof) {
+  if (f.sex && prof.sex && f.sex !== prof.sex) return null;
+  const a = fichaWords(f.name), rest = fichaWords(prof.name), b = [...rest], tail = s => (s || '').replace(/\D/g, '').slice(-10);
+  if (!a.length || !b.length) return null;
+  const firstOk = b.some(w => sameWord(w, a[0])) || a.some(w => sameWord(w, b[0]));
+  let hits = 0;
+  for (const w of a) { const i = rest.findIndex(x => sameWord(x, w)); if (i >= 0) { hits++; rest.splice(i, 1); } }
+  const part = hits / Math.min(a.length, b.length), born = !!f.born && f.born === prof.nacimiento, notBorn = !!f.born && !!prof.nacimiento && !born;
+  const c = nube.contactos.get(prof.id) || {}, tel = tail(f.tel).length >= 7 && tail(f.tel) === tail(c.tel);
+  // El teléfono solo no basta (lo comparten las familias); con otra fecha de nacimiento, todos los nombres deben coincidir
+  if (!firstOk || !(hits >= 2 && part >= (notBorn ? 1 : 0.6) || (born && hits >= 1) || (tel && hits >= 1 && part >= 0.5))) return null;
+  const why = [born ? 'misma fecha de nacimiento' : '', tel ? 'mismo teléfono' : '', notBorn ? 'ojo: otra fecha de nacimiento' : ''].filter(Boolean);
+  return { score: part + hits * 0.1 + (born ? 1 : 0) + (tel ? 0.4 : 0) - (notBorn ? 0.5 : 0), sure: born && part === 1 && hits >= 2, why };
+}
+// Reparte las fichas entre los hermanos sin repetir a nadie: primero los nombres iguales, luego los más parecidos
+function matchFichas(rows, set) {
+  const taken = new Set();
+  for (const r of rows) { const p = profByName(r.f.name); if (p && !taken.has(p.id)) { taken.add(p.id); set(r, p); } }
+  const pairs = [];
+  for (const r of rows) if (!r.prof) for (const p of state.profiles) { if (taken.has(p.id)) continue; const m = fichaScore(r.f, p); if (m) pairs.push({ r, p, ...m }); }
+  pairs.sort((x, y) => y.score - x.score);
+  for (const { r, p, sure, why } of pairs) {
+    if (r.prof || taken.has(p.id)) continue;
+    taken.add(p.id); set(r, p); if (!sure) { r.ask = true; r.why = why; r.on = false; }
+  }
 }
 const FICHA_CONTACT = { tel: ['Teléfono', 60], dir: ['Dirección', 300], emergencia: ['Contacto de emergencia', 150], emergenciaTel: ['Teléfono de emergencia', 60] };
 // Lo que cambiaría: [campo, título, antes, después]
@@ -83,26 +114,37 @@ function fichaChanges(f, prof) {
 function openFichasDialog() {
   const fileI = h('input', { type: 'file', accept: '.zip,.rar,.pdf', multiple: true });
   const box = h('div'), err = h('div', { class: 'err' });
-  let rows = []; // { f, prof, on, isNew }
+  let rows = []; // { f, prof, on, isNew, ask: hay que preguntar si es el mismo, pick: lo eligió la persona }
   const close = () => { dlg.close(); dlg.remove(); };
   const saveBtn = h('button', { class: 'btn primary', disabled: true, onclick: apply }, 'Actualizar');
   const todo = () => rows.filter(r => r.isNew || (r.prof && r.on && r.changes.length));
   const count = () => { const n = todo().length; saveBtn.disabled = !n; saveBtn.textContent = n ? `Actualizar ${n}` : 'Actualizar'; };
   const setProf = (r, prof) => { r.prof = prof; r.changes = prof ? fichaChanges(r.f, prof) : []; };
   function draw() {
-    const found = rows.filter(r => r.prof && !r.pick), change = found.filter(r => r.changes.length), lost = rows.filter(r => !r.prof || r.pick);
-    const taken = new Set(found.map(r => r.prof.id)), free = state.profiles.filter(p => !taken.has(p.id)).sort((a, b) => a.name.localeCompare(b.name));
+    const asks = rows.filter(r => r.ask), found = rows.filter(r => r.prof && !r.pick && !r.ask), change = found.filter(r => r.changes.length), lost = rows.filter(r => !r.ask && (!r.prof || r.pick));
+    const taken = new Set([...found, ...asks].map(r => r.prof.id)), free = state.profiles.filter(p => !taken.has(p.id)).sort((a, b) => a.name.localeCompare(b.name));
+    const answer = (r, yes) => { r.ask = false; if (yes) { r.on = true; r.same = true; } else setProf(r, null); };
     const list = r => r.changes.map(([, label, was, now]) => h('div', { class: 'small-text' }, h('span', { class: 'muted' }, label), ': ', was ? h('span', { translate: 'no' }, h('s', { class: 'muted' }, was), ' → ') : null, h('strong', { translate: 'no' }, now)));
+    const scroll = (box.querySelector('.ficha-list') || {}).scrollTop || 0; // que la lista no brinque al contestar
     box.replaceChildren(
-      h('p', { class: 'small-text' }, h('strong', null, `${change.length} con cambios`), ` · ${found.length - change.length} ya están al día`, lost.length ? ` · ${lost.length} sin encontrar` : ''),
-      h('div', { style: { maxHeight: '48vh', overflow: 'auto' } },
+      h('p', { class: 'small-text' }, h('strong', null, `${change.length} con cambios`), ` · ${found.length - change.length} ya están al día`, asks.length ? ` · ${asks.length} por confirmar` : '', lost.length ? ` · ${lost.length} sin encontrar` : ''),
+      h('div', { class: 'ficha-list', style: { maxHeight: '48vh', overflow: 'auto' } },
+        asks.length > 1 ? h('div', { class: 'ficha-row' }, h('div', { style: { flex: 1 } }, 'Estos nombres se parecen, pero no son iguales. Revisa cada uno.'),
+          h('button', { class: 'btn small', onclick: () => { if (confirm(`¿Ya los revisaste? Se van a tomar los ${asks.length} como los mismos hermanos.`)) { asks.forEach(r => answer(r, true)); draw(); } } }, 'Sí a todos')) : null,
+        asks.map(r => h('div', { class: 'ficha-row ficha-ask' }, h('div', { style: { flex: 1 } }, h('div', { class: 'small-text' }, '¿Es el mismo hermano?'),
+          h('div', null, h('span', { class: 'muted small-text' }, 'En la ficha'), ': ', h('strong', { translate: 'no' }, r.f.name)),
+          h('div', null, h('span', { class: 'muted small-text' }, 'En la app'), ': ', h('strong', { translate: 'no' }, r.prof.name)),
+          r.why.map(w => h('div', { class: 'small-text muted' }, w)),
+          h('div', { class: 'row', style: { gap: '8px', margin: '8px 0 4px' } }, h('button', { class: 'btn small primary', onclick: () => { answer(r, true); draw(); } }, 'Sí, es el mismo'),
+            h('button', { class: 'btn small', onclick: () => { answer(r, false); draw(); } }, 'No, es otro')), list(r)))),
         lost.map(r => h('div', { class: 'ficha-row' }, h('div', { style: { flex: 1 } }, h('strong', { translate: 'no' }, r.f.name), h('div', { class: 'muted small-text' }, 'No encontré este nombre en la app. ¿Quién es?'),
           h('select', { style: { maxWidth: '100%' }, onchange: e => { r.isNew = e.target.value === 'nuevo'; r.pick = true; setProf(r, state.profiles.find(p => p.id === e.target.value) || null); r.on = true; draw(); } },
             h('option', { value: '' }, 'Saltar'),
             can('programa') && r.f.sex ? h('option', { value: 'nuevo', selected: !!r.isNew }, '+ Agregar como nuevo') : null,
             free.map(p => h('option', { value: p.id, selected: r.prof === p, translate: 'no' }, p.name))), list(r)))),
         change.map(r => h('label', { class: 'ficha-row' }, h('input', { type: 'checkbox', checked: r.on, onchange: e => { r.on = e.target.checked; count(); } }),
-          h('div', { style: { flex: 1 } }, h('strong', { translate: 'no' }, r.prof.name), list(r))))));
+          h('div', { style: { flex: 1 } }, h('strong', { translate: 'no' }, r.prof.name), r.same ? h('div', { class: 'muted small-text', translate: 'no' }, '= ' + r.f.name) : null, list(r))))));
+    box.querySelector('.ficha-list').scrollTop = scroll;
     count();
   }
   fileI.addEventListener('change', async () => {
@@ -112,17 +154,15 @@ function openFichasDialog() {
     try {
       const pdfs = [];
       for (const f of files) { if (/\.pdf$/i.test(f.name)) pdfs.push(new Uint8Array(await f.arrayBuffer())); else pdfs.push(...await unzipPdfs(f)); }
-      let bad = 0; const seen = new Set();
+      let bad = 0;
       for (const [i, d] of pdfs.entries()) {
         msg.textContent = `Leyendo ${i + 1} de ${pdfs.length}…`;
         const f = await pdfItems(d).then(parseFicha).catch(e => (console.warn('ficha', e.message), null));
         if (!f) { bad++; continue; }
-        const r = { f, on: true, isNew: false }, prof = fichaMatch(f.name);
-        setProf(r, prof && !seen.has(prof.id) ? prof : null); if (r.prof) seen.add(r.prof.id);
-        rows.push(r);
+        rows.push({ f, on: true, isNew: false, prof: null, changes: [] });
       }
       if (!rows.length) throw new Error('No encontré fichas de hermanos. Deben ser los PDF “Información de Persona detallada” de NWS Desktop, en español.');
-      draw(); if (bad) err.textContent = `${bad} PDF no son fichas de NWS y se saltaron.`;
+      matchFichas(rows, setProf); draw(); if (bad) err.textContent = `${bad} PDF no son fichas de NWS y se saltaron.`;
     } catch (e) { rows = []; count(); box.replaceChildren(); err.textContent = e.message || 'No se pudo leer el archivo.'; }
   });
   async function apply() {
