@@ -3,7 +3,7 @@
 // Cada renglón puede decir sus opciones con h('tr', { menu: () => [['Editar…', fn], null, ['Eliminar…', fn, 'danger']] });
 // si no las dice, se usan los botones que ya tiene ese renglón (así se respetan los permisos de cada quien).
 const PC = window.pcNativo || null;
-if (PC) document.documentElement.classList.add('pc');
+document.documentElement.classList.add('pc'); // el aire de programa (escritorio.css) va en la PC, la web y el iPhone; PC dice si es el programa de Windows
 
 // Menú fijo a la izquierda: todas las secciones a la vista, por tema (o sueltas, si así lo eligió en Personalizar)
 function menuLado(nav, items) {
@@ -25,17 +25,75 @@ function menuLado(nav, items) {
 function tituloVentana() {
   const s = nube.acceso && navItems(true).find(([v]) => isActiveView(v));
   document.title = s && s[0] !== 'inicio' ? t(s[1]) + ' - Programas' : 'Programas';
+  // En el celular, al bajar, la barra de arriba dice en qué sección estás (como en el iPhone)
+  const n = document.querySelector('.sec-name'); if (n) n.textContent = s ? t(s[1]) : '';
+  tituloArriba();
 }
+function tituloArriba() {
+  const h1 = document.querySelector('#app h1'), hd = document.querySelector('header');
+  hd.classList.toggle('titulo-arriba', scrollY > 24 && !!h1 && view.name !== 'inicio' && h1.getBoundingClientRect().bottom < hd.offsetHeight);
+}
+addEventListener('scroll', () => { if (innerWidth <= 760) tituloArriba(); }, { passive: true });
+
+// Regresar: el gesto del iPhone, el botón de Android o del ratón y Alt+← vuelven a la sección anterior. Si hay una ventana abierta, la cierran.
+try { history.replaceState({ v: { name: 'inicio' } }, ''); } catch (e) {}
+function recordarVista(v) {
+  if (view.name === v.name && view.id === v.id) return;
+  try { history.pushState({ v: JSON.parse(JSON.stringify(v)) }, ''); } catch (e) {} // Safari limita cuántas por minuto
+}
+addEventListener('popstate', e => {
+  const v = e.state && e.state.v, abierta = [...document.querySelectorAll('dialog[open]')].pop();
+  if (abierta) {
+    try { history.pushState({ v: JSON.parse(JSON.stringify(view)) }, ''); } catch (x) {}
+    if (abierta.dispatchEvent(new Event('cancel', { cancelable: true }))) abierta.close();
+    return;
+  }
+  if (!v || (FB_CONFIG && !nube.acceso) || document.querySelector('.kiosk')) return;
+  view = v; render(); scrollTo(0, 0);
+});
+
 // Las preguntas (“¿Eliminar…?”) salen en una ventana de Windows, con sus botones en el idioma de la app
 if (PC && PC.confirmar) {
   window.confirm = m => PC.confirmar(t(String(m)), [t('Aceptar'), t('Cancelar')], /^¿(Eliminar|Borrar|Quitar)/.test(m));
 }
 
+// En la web y el iPhone, la pregunta del navegador dice “tal página dice…”. Se cambia por una propia. confirm() tiene que contestar
+// en el momento, así que primero contesta que no y, si la persona acepta, se repite el mismo toque ya con la respuesta.
+let ultimaPregunta = null, aprobadas = new Set(), repetir = null;
+const confirmNavegador = window.confirm.bind(window);
+if (!PC) window.confirm = m => {
+  if (aprobadas.has(m)) return true;
+  const ev = window.event, el = ev && ev.currentTarget;
+  const otra = repetir || (el instanceof HTMLElement && (ev.type === 'click' || (ev.type === 'change' && el.type === 'checkbox')) ? () => el.click() : null);
+  if (!otra) return confirmNavegador(m); // después de una espera ya no se puede repetir el toque
+  const ya = new Set([...aprobadas, m]);
+  ultimaPregunta = preguntarBonito(m, () => { aprobadas = ya; const antes = repetir; repetir = otra; try { otra(); } finally { aprobadas = new Set(); repetir = antes; } });
+  return false;
+};
+function preguntarBonito(m, alSi) {
+  const p = { alNo: null }, malo = /^¿(Eliminar|Borrar|Quitar)/.exec(m), corte = m.lastIndexOf('?') === m.length - 1 ? -1 : m.indexOf('? ');
+  const cerrar = si => { dlg.close(); dlg.remove(); if (si) alSi(); else if (p.alNo) p.alNo(); };
+  const dlg = h('dialog', { class: 'pregunta' },
+    h('div', { class: 'pregunta-t' }, h('strong', { translate: 'no' }, corte > 0 ? t(m).slice(0, t(m).indexOf('? ') + 1) || t(m) : t(m)), corte > 0 && t(m).includes('? ') ? h('p', { translate: 'no' }, t(m).slice(t(m).indexOf('? ') + 2)) : null),
+    h('div', { class: 'pregunta-b' }, h('button', { onclick: () => cerrar(false) }, 'Cancelar'),
+      h('button', { class: malo ? 'danger' : 'si', onclick: () => cerrar(true) }, malo ? malo[1] : 'Aceptar')));
+  dlg.addEventListener('cancel', e => { e.preventDefault(); cerrar(false); });
+  document.body.append(dlg); dlg.showModal();
+  return p;
+}
+
 // Borrar desde el menú: usa el mismo botón “Eliminar” de su ventana, con su misma pregunta de confirmación
 function borrarDesde(abrir) {
   abrir();
+  ultimaPregunta = null;
   const dlg = [...document.querySelectorAll('dialog[open]')].pop(), btn = dlg && dlg.querySelector('.dlg-foot .btn.danger');
   if (!btn) return;
+  if (!PC) { // la pregunta es una ventana propia: si dice que no, se cierra también la ficha
+    const antes = repetir; repetir = null; // al aceptar se repite este botón, no se abre otra ficha
+    try { btn.click(); } finally { repetir = antes; }
+    if (ultimaPregunta) ultimaPregunta.alNo = () => { dlg.close(); if (dlg.isConnected) dlg.remove(); };
+    return;
+  }
   const preguntar = window.confirm; let si = true;
   window.confirm = m => (si = preguntar.call(window, m));
   try { btn.click(); } finally { window.confirm = preguntar; }
@@ -75,16 +133,17 @@ function menuGeneral() {
   return items;
 }
 async function mostrarMenu(items, e, row) {
+  if (ultimoPuntero !== 'mouse') return hojaAcciones(items, row);
   if (row) row.classList.add('ctx-on');
   const done = () => row && row.classList.remove('ctx-on');
   if (PC) {
     const i = await PC.menu(items.map(x => x && { t: t(x[0]), malo: x[2] === 'danger' })).catch(() => -1);
-    done(); if (items[i]) items[i][1]();
+    done(); if (items[i]) hacer(items[i][1]);
     return;
   }
   document.querySelectorAll('.ctx-menu').forEach(m => m.cerrar());
   const box = h('div', { class: 'ctx-menu', role: 'menu' }, items.map(x => x
-    ? h('button', { role: 'menuitem', class: x[2] || '', onclick: () => { box.cerrar(); x[1](); } }, x[0]) : h('hr')));
+    ? h('button', { role: 'menuitem', class: x[2] || '', onclick: () => { box.cerrar(); hacer(x[1]); } }, x[0]) : h('hr')));
   const out = ev => { if (ev.type !== 'keydown' ? !box.contains(ev.target) : ev.key === 'Escape') { ev.type === 'keydown' && ev.preventDefault(); box.cerrar(); } };
   const keys = ev => { const b = [...box.querySelectorAll('button')], i = b.indexOf(document.activeElement);
     if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); b[(i + (ev.key === 'ArrowDown' ? 1 : -1) + b.length) % b.length].focus(); } };
@@ -98,10 +157,43 @@ async function mostrarMenu(items, e, row) {
   evs.forEach(k => addEventListener(k, out, true));
   box.querySelector('button').focus({ preventScroll: true });
 }
+// Las opciones no salen de un botón: si preguntan algo, lo que se repite es la opción misma
+function hacer(fn) { const antes = repetir; repetir = fn; try { fn(); } finally { repetir = antes; } }
+// En el celular: dejar el dedo presionado sobre un renglón saca sus opciones desde abajo
+function hojaAcciones(items, row) {
+  const cerrar = () => { row && row.classList.remove('ctx-on'); dlg.close(); dlg.remove(); };
+  const nombre = row && row.querySelector('strong, .pan-n');
+  const dlg = h('dialog', { class: 'sheet acciones', onclick: e => { if (e.target === dlg) cerrar(); } },
+    h('div', { class: 'acc-g' }, nombre ? h('div', { class: 'acc-t', translate: 'no' }, nombre.textContent.trim()) : null,
+      items.filter(Boolean).map(x => h('button', { class: x[2] || '', onclick: () => { cerrar(); hacer(x[1]); } }, x[0]))),
+    h('div', { class: 'acc-g' }, h('button', { class: 'acc-no', onclick: cerrar }, 'Cancelar')));
+  dlg.addEventListener('cancel', e => { e.preventDefault(); cerrar(); });
+  document.body.append(dlg); dlg.showModal(); document.activeElement && document.activeElement.blur();
+}
+let presion = null, comerClic = 0;
+const soltar = () => { if (presion) clearTimeout(presion.id); presion = null; };
+addEventListener('pointerdown', e => {
+  soltar();
+  if (e.pointerType !== 'touch' || !e.isPrimary || !e.target.closest) return;
+  const row = e.target.closest('[data-menu]');
+  if (!row || e.target.closest('input, select, textarea, a[href], .btn')) return;
+  presion = { x: e.clientX, y: e.clientY, id: setTimeout(() => {
+    presion = null; const items = (row._menu() || []).filter(x => x !== false);
+    if (!items.length || !row.isConnected) return;
+    comerClic = Infinity; row.classList.add('ctx-on'); if (navigator.vibrate) navigator.vibrate(12);
+    hojaAcciones(items, row);
+  }, 450) };
+}, true);
+addEventListener('pointermove', e => { if (presion && Math.hypot(e.clientX - presion.x, e.clientY - presion.y) > 9) soltar(); }, { capture: true, passive: true });
+for (const k of ['pointerup', 'pointercancel']) addEventListener(k, () => { soltar(); if (comerClic === Infinity) comerClic = Date.now() + 350; }, true);
+addEventListener('scroll', soltar, { capture: true, passive: true });
+addEventListener('click', e => { if (Date.now() < comerClic) { e.preventDefault(); e.stopPropagation(); } comerClic = 0; }, true); // al levantar el dedo no se abre el renglón
+
 let ultimoPuntero = 'mouse';
 addEventListener('pointerdown', e => { ultimoPuntero = e.pointerType || 'mouse'; }, true);
 addEventListener('contextmenu', e => {
   // Con el dedo no (en el celular, dejar presionado sirve para seleccionar texto). Al escribir, sobre texto marcado o enlaces: el menú normal
+  if (ultimoPuntero !== 'mouse' && e.target.closest && e.target.closest('[data-menu]')) return e.preventDefault(); // Android: ya lo atiende dejar presionado
   if (ultimoPuntero !== 'mouse' || e.shiftKey) return;
   const el = e.target;
   if (!el.closest || el.closest('input:not([type=checkbox]):not([type=radio]), textarea, select, a[href], img, .leaflet-container, .ctx-menu, .kiosk') || el.isContentEditable) return;

@@ -4,6 +4,13 @@
 //   v = versión de la web y la PC · a = versión de Android que salió con ella (sin "a" si Android no cambió)
 //   es/en/pt = frases cortas para los hermanos (sin tecnicismos) · aEs/aEn/aPt = lo de Android, si es distinto
 const NOVEDADES = [
+  { v: '1.62.0', a: '2.16.0', fecha: '2026-12-22',
+    es: ['En el celular, deja el dedo presionado sobre un hermano, una semana o un evento para ver qué puedes hacer.', 'El gesto y el botón de regresar vuelven a la sección anterior.', 'En la web también está el menú a la izquierda, sin barra de desplazamiento.'],
+    en: ['On your phone, press and hold a person, a week or an event to see what you can do.', 'The back gesture and button return to the previous section.', 'The web version also has the menu on the left, with no scroll bar.'],
+    pt: ['No celular, segure o dedo sobre um irmão, uma semana ou um evento para ver o que dá para fazer.', 'O gesto e o botão de voltar levam à seção anterior.', 'Na web também há o menu à esquerda, sem barra de rolagem.'],
+    aEs: ['Deja el dedo presionado sobre un hermano, una semana, un anuncio o un evento para ver qué puedes hacer.', 'En tabletas, el menú queda fijo a la izquierda con todas las secciones.'],
+    aEn: ['Press and hold a person, a week, an announcement or an event to see what you can do.', 'On tablets, the menu stays on the left with every section.'],
+    aPt: ['Segure o dedo sobre um irmão, uma semana, um anúncio ou um evento para ver o que dá para fazer.', 'Em tablets, o menu fica fixo à esquerda com todas as seções.'] },
   { v: '1.61.0', fecha: '2026-12-22',
     es: ['El programa de PC tiene el menú fijo a la izquierda, con todas las secciones a la vista.', 'Se quitó la barra de desplazamiento: usa la rueda del ratón o las flechas.', 'Se ve menos como página web: botones más sencillos y preguntas en ventanas de Windows.'],
     en: ['The PC program has a fixed menu on the left, with every section in view.', 'The scroll bar is gone: use the mouse wheel or the arrow keys.', 'It looks less like a web page: simpler buttons, and questions in Windows dialogs.'],
