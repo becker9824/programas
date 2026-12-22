@@ -63,7 +63,8 @@ function trCore(s) {
     if (tp.some((x, i) => x !== ps[i])) r = tp.join(' · ');
   }
   if (r == null && /[.!?]\s+\S/.test(core)) { // varias oraciones juntas: cada una por su lado
-    const ss = core.split(/(?<=\p{L}{2}[.!?])\s+/u); const ts = ss.map(x => trOne(x));
+    const ss = core.replace(/(\p{L}{2}[.!?])\s+/gu, '$1\u0000').split('\u0000'); // sin (?<=…): Safari de iOS 15 no lo entiende y no carga el archivo
+    const ts = ss.map(x => trOne(x));
     if (ts.some(x => x != null)) r = ss.map((x, i) => ts[i] != null ? ts[i] : x).join(' ');
   }
   if (r == null && /\n/.test(core)) { // varios renglones: cada uno por su lado

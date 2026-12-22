@@ -898,3 +898,11 @@ a.btn { text-decoration: none; }
 .lang-pick { display: flex; justify-content: center; gap: 4px; margin-top: 10px; }
 .lang-pick .linkbtn { font-size: 13px; color: var(--muted); }
 .lang-pick .linkbtn.on { color: var(--accent); font-weight: 600; }
+
+/* Navegadores sin color-mix (iPhone 7 y otros con iOS 15): colores lisos, para que nada quede transparente */
+@supports not (color: color-mix(in srgb, red, red)) {
+  header, .tabbar { background: var(--surface); }
+  .tabbar { box-shadow: 0 10px 34px rgba(16,24,40,.16), 0 0 0 1px var(--border); }
+  .ev-chip { background: var(--surface-2); }
+  .gd-next { background: var(--g1) !important; }
+}

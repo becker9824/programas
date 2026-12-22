@@ -13,6 +13,20 @@
 // La web se mudó a programas-congregacion.web.app: la dirección vieja (y los QR y enlaces que la usan) llevan a la nueva
 if (location.hostname === 'becker9824.github.io') location.replace('https://programas-congregacion.web.app/' + location.search + location.hash);
 </script>
+<script>
+// Celulares muy viejos (iPhone con iOS 15.3 o anterior, navegadores de antes de 2022): la app no puede abrir; se explica qué hacer.
+// Escrito a la antigua a propósito, para que esos navegadores sí lo entiendan.
+if (!window.HTMLDialogElement || !HTMLDialogElement.prototype.showModal || !Array.prototype.at) {
+  document.addEventListener('DOMContentLoaded', function () {
+    var ios = /iPhone|iPad|iPod/.test(navigator.userAgent), d = document.createElement('div');
+    d.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:9999;overflow:auto;background:#fff;color:#172036;font:18px/1.5 sans-serif;padding:40px 24px';
+    d.innerHTML = '<h1 style="font-size:24px">Hay que actualizar este ' + (ios ? 'iPhone' : 'navegador') + '</h1><p>' +
+      (ios ? 'La app necesita iOS 15.4 o más nuevo. En el iPhone abre <b>Ajustes → General → Actualización de software</b>, instala lo que salga y vuelve a abrir esta página.'
+        : 'La app necesita un navegador más nuevo. Actualiza Chrome (o tu navegador) desde la tienda de aplicaciones y vuelve a abrir esta página.') + '</p>';
+    document.body.appendChild(d);
+  });
+}
+</script>
 <script src="vendor/jspdf.umd.min.js"></script>
 <script src="firebase-config.js"></script>
 <link rel="stylesheet" href="app/estilos.css">
@@ -33,7 +47,7 @@ if (location.hostname === 'becker9824.github.io') location.replace('https://prog
 
 <script>
 const KEY = 'programas-app-v2';
-const APP_VERSION = '1.56.0'; // igual que "version" en package.json (publicar.ps1 lo revisa)
+const APP_VERSION = '1.56.1'; // igual que "version" en package.json (publicar.ps1 lo revisa)
 </script>
 <script src="app/traducciones.js"></script>
 <script src="app/idiomas.js"></script>
