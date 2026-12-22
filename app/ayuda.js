@@ -16,7 +16,7 @@ const AYUDA = {
     "pasos": ["Escribe el tema y el orador de cada semana.", "Si el orador es de otra congregación, escribe su nombre y congregación.", "La semana de la visita del superintendente se ajusta sola desde Visita del SC."] },
   "people": { "t": "Hermanos", "que": "La lista de hermanos de la congregación y sus cuentas en la app.",
     "pasos": ["Busca un nombre arriba y tócalo para ver su ficha.", "En la ficha ves sus datos, privilegios e historial de asignaciones."],
-    "rol": "programa", "extra": ["“+ Nuevo hermano” para uno nuevo, o “Cargar de Excel” para subir una lista.", "Cuando alguien quiere entrar a la app, sale arriba: tócalo para dejarlo entrar y unirlo con su nombre.", "Comparte el enlace o código de la congregación para invitar."] },
+    "rol": "programa", "extra": ["“+ Nuevo hermano” para uno nuevo, o “Cargar de Excel” para subir una lista.", "“⬆ Actualizar con fichas (ZIP)” pone al día teléfonos, direcciones, contactos de emergencia y fechas con los PDF de NWS Desktop.", "Cuando alguien quiere entrar a la app, sale arriba: tócalo para dejarlo entrar y unirlo con su nombre.", "Comparte el enlace o código de la congregación para invitar."] },
   "families": { "t": "Familias", "que": "Quién vive con quién, para que la app sugiera parejas y ayudantes de la misma familia.",
     "pasos": ["Toca “+ Nueva familia” y elige a sus integrantes.", "Una familia sirve para las sugerencias de ayudantes."] },
   "grupos": { "t": "Grupos", "que": "Los grupos de servicio, con su superintendente, auxiliar y hermanos.",

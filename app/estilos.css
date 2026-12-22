@@ -906,3 +906,6 @@ a.btn { text-decoration: none; }
   .ev-chip { background: var(--surface-2); }
   .gd-next { background: var(--g1) !important; }
 }
+
+/* Actualizar con fichas de NWS */
+.ficha-row { display: flex; gap: 10px; align-items: flex-start; padding: 10px 2px; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; color: var(--text); font-size: 14px; }

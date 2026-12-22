@@ -868,6 +868,7 @@ function renderPeople() {
         h('p', { class: 'sub', style: { margin: 0 } }, prog ? `Datos, nombramiento, asignaciones que puede recibir${elder ? ', teléfono y dirección (solo los ancianos los ven)' : ''} y, si tiene, su cuenta de la app. Toca a un hermano para editarlo.`
           : 'Teléfono, dirección y contacto de emergencia de cada hermano. Solo los ancianos ven esta información. Toca a un hermano para ver o cambiar sus datos de contacto.')),
       prog ? h('div', { class: 'row' }, h('button', { class: 'btn', onclick: openImportDialog }, '⬆ Cargar de Excel'),
+        FB_CONFIG && elder ? h('button', { class: 'btn', onclick: openFichasDialog }, '⬆ Actualizar con fichas (ZIP)') : null,
         h('button', { class: 'btn primary', onclick: () => openProfileDialog(null) }, '+ Nuevo hermano')) : null),
     FB_CONFIG && isElder() ? accountsPanel() : null,
     h('div', { class: 'card', style: { padding: '14px' } },
