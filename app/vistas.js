@@ -67,6 +67,7 @@ function navItems(all = false) {
   if (!FB_CONFIG) return [['list', 'Semanas'], ['mecanicas', 'Mecánicas'], ['people', 'Hermanos'], ['families', 'Familias'], ['settings', 'Ajustes']];
   if (!nube.acceso) return [];
   const items = [['inicio', 'Inicio'], ['list', 'Semanas']];
+  if (panorama()) items.push(['congregacion', 'La congregación']);
   // Hermanos: perfiles y, para el coordinador, cuentas por aprobar y funciones (antes "Usuarios")
   if (can('programa')) items.push(['mecanicas', 'Mecánicas']);
   // Fin de semana: lo ven todos los ancianos; lo cambia Programa VyM
@@ -136,7 +137,7 @@ const NAV_GROUPS = [
   ['g-asignaciones', 'Asignaciones', 'list', ['list', 'mecanicas', 'finsemana']],
   ['g-servicio', 'Servicio', 'territorios', ['territorios', 'grupos', 'pastoreo']],
   ['g-arreglos', 'Arreglos', 'arreglos', ['arreglos', 'calendario', 'visita', 'anuncios', 'pantalla']],
-  ['g-secretario', 'Secretario', 'report', ['report', 'people', 'families', 'asistencia', 'estadisticas', 'historial']],
+  ['g-secretario', 'Secretario', 'report', ['report', 'congregacion', 'people', 'families', 'asistencia', 'estadisticas', 'historial']],
   ['g-admin', 'Administración', 'settings', ['cuentas', 'privacidad', 'settings']],
 ];
 const menuSuelto = () => !!(FB_CONFIG && nube.vista && nube.vista.menu === 'sueltas');
@@ -230,7 +231,9 @@ function render() {
   // Entrada suave solo al cambiar de sección (no cada vez que llegan cambios de otros)
   if (render.last !== view.name) { render.last = view.name; app.classList.remove('page-in'); void app.offsetWidth; app.classList.add('page-in'); }
   const program = !FB_CONFIG || can('programa');
-  if (view.name === 'inicio') return app.replaceChildren(renderHome());
+  panoramaFondo();
+  if (view.name === 'inicio') { const home = renderHome(); return app.replaceChildren(panorama() && !homeEdit ? panoramaHome(home) : home); }
+  if (view.name === 'congregacion') return app.replaceChildren(renderCongregacion());
   if (view.name === 'report') return app.replaceChildren(renderReport());
   if (view.name === 'grupos') return app.replaceChildren(renderGroups());
   if (view.name === 'asistencia') return app.replaceChildren(renderAttendance());

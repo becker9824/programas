@@ -2089,5 +2089,21 @@ const TR = {
 "mismo teléfono": ["same phone","mesmo telefone"],
 "ojo: otra fecha de nacimiento": ["careful: different date of birth","atenção: outra data de nascimento"],
 "Estos nombres se parecen, pero no son iguales. Revisa cada uno.": ["These names are similar but not identical. Check each one.","Estes nomes são parecidos, mas não iguais. Confira cada um."],
-"¿Ya los revisaste? Se van a tomar los {0} como los mismos hermanos.": ["Have you checked them? All {0} will be treated as the same people.","Você já conferiu? Os {0} serão tratados como as mesmas pessoas."]
+"¿Ya los revisaste? Se van a tomar los {0} como los mismos hermanos.": ["Have you checked them? All {0} will be treated as the same people.","Você já conferiu? Os {0} serão tratados como as mesmas pessoas."],
+"La congregación": ["The congregation","A congregação"],
+"Abrir ficha": ["Open record","Abrir ficha"],
+"Próxima asignación": ["Next assignment","Próxima designação"],
+"Ninguna por ahora": ["None for now","Nenhuma por enquanto"],
+"Niños y otros": ["Children and others","Crianças e outros"],
+"Hoy hay reunión": ["There is a meeting today","Hoje tem reunião"],
+"Los nombres y datos de los hermanos solo los ven los ancianos.": ["Only the elders see the names and details.","Só os anciãos veem os nomes e dados dos irmãos."],
+"🖼️ Diseño de la app (en este equipo)": ["🖼️ App design (on this device)","🖼️ Visual do app (neste aparelho)"],
+"Actual": ["Current","Atual"],
+"Panorama": ["Panorama","Panorama"],
+"El de siempre, claro u oscuro según tu equipo.": ["The usual one, light or dark to match your device.","O de sempre, claro ou escuro conforme seu aparelho."],
+"El Salón, el paisaje y la congregación dibujados.": ["The hall, the landscape and the congregation, illustrated.","O Salão, a paisagem e a congregação, ilustrados."],
+"Panorama está a prueba. Cámbialo cuando quieras: no se pierde nada.": ["Panorama is being tried out. Switch whenever you like: nothing is lost.","O Panorama está em teste. Troque quando quiser: nada se perde."],
+"Diseño Panorama puesto. Míralo en Inicio.": ["Panorama design is on. See it on Home.","Visual Panorama ativado. Veja no Início."],
+"Regresaste al diseño de siempre.": ["You are back to the usual design.","Você voltou ao visual de sempre."],
+"En la web y la PC, “Diseño de la app” cambia cómo se ve todo: prueba “Panorama”.": ["On the web and PC, “App design” changes how everything looks: try “Panorama”.","Na web e no PC, “Visual do app” muda a aparência de tudo: experimente o “Panorama”."]
 };

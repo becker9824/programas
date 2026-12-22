@@ -305,6 +305,7 @@ function accountExtras() {
     nube.me.perfil ? remindersToggle() : null,
     pushCard(false),
     languageRow(),
+    designRow(),
     easyRow(),
     textSizeRow(),
     menuRow(),

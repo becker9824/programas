@@ -118,6 +118,7 @@ const ICONS = {
   ausencia: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2M3 12h18"/>',
   finsemana: '<rect x="4" y="9" width="16" height="11" rx="1"/><path d="M2 10l10-6 10 6"/><path d="M10 20v-5h4v5"/>',
   asistencia: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  congregacion: '<circle cx="12" cy="6" r="2.6"/><path d="M8.500 21v-7.500a3.500 3.500 0 017 0V21"/><circle cx="5" cy="9" r="2"/><path d="M2.500 21v-5.500A2.500 2.500 0 015 13"/><circle cx="19" cy="9" r="2"/><path d="M21.500 21v-5.500A2.500 2.500 0 0019 13"/>',
   grupos: '<circle cx="12" cy="7" r="3"/><circle cx="5" cy="10" r="2.2"/><circle cx="19" cy="10" r="2.2"/><path d="M7 20c0-3 2.2-5 5-5s5 2 5 5"/><path d="M1.5 19c0-2.4 1.5-4 3.5-4M22.5 19c0-2.4-1.5-4-3.5-4"/>',
   report: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>',
   anuncios: '<path d="M3 11v2a1 1 0 001 1h3l7 4V6l-7 4H4a1 1 0 00-1 1z"/><path d="M18 9a3 3 0 010 6"/>',

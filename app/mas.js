@@ -807,7 +807,7 @@ function openImportDialog() {
 // ---------- tamaño de letra (en cada equipo; para quien ve mejor con letra grande) ----------
 const TEXT_SIZES = [['1', 'Normal'], ['1.12', 'Grande'], ['1.25', 'Muy grande']];
 const textSize = () => { try { return localStorage.getItem('letra') || '1'; } catch (e) { return '1'; } };
-function applyTextSize() { document.documentElement.style.zoom = textSize() === '1' ? '' : textSize(); }
+function applyTextSize() { const el = document.documentElement; el.style.zoom = textSize() === '1' ? '' : textSize(); el.style.setProperty('--zoom', textSize()); }
 applyTextSize();
 // Menú: por secciones (temas) o todo suelto. Se guarda en la cuenta (usuarios.vista.menu).
 function menuRow() {
