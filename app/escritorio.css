@@ -1,0 +1,77 @@
+/* Programas · Aire de programa de computadora (solo en el programa de PC: html.pc, ver escritorio.js).
+   Menú fijo a la izquierda, sin barra de desplazamiento de página, y sin los adornos propios de una página web. */
+
+/* La página se mueve con la rueda, el panel táctil o las flechas; no se ve la barra. En listas y ventanas, una delgada solo al pasar el ratón. */
+html.pc { scrollbar-width: none; } html.pc::-webkit-scrollbar { display: none; }
+html.pc :is(div, dialog, section, ul, textarea, pre)::-webkit-scrollbar { width: 8px; height: 8px; }
+html.pc :is(div, dialog, section, ul, textarea, pre)::-webkit-scrollbar-track { background: transparent; }
+html.pc :is(div, dialog, section, ul, textarea, pre)::-webkit-scrollbar-thumb { background: transparent; border-radius: 8px; }
+html.pc :is(div, dialog, section, ul, textarea, pre):hover::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--muted) 45%, transparent); }
+
+.pc :is(img, a, svg) { -webkit-user-drag: none; }
+.lado-t, .lado-g { display: none; }
+.lado-aj { display: none; }
+
+/* Sin animación al cambiar de sección ni botones que brincan */
+.pc #app.page-in { animation: none; }
+.pc .btn:active:not(:disabled), .pc .tile:hover, .pc .brand:hover .logo { transform: none; }
+.pc dialog.dlg[open] { animation-duration: .1s; }
+.pc dialog.dlg::backdrop { background: rgba(10,15,30,.32); backdrop-filter: none; }
+
+@media (min-width: 761px) {
+  html.pc { --radius: 8px; }
+  .pc .btn { border-radius: 6px; min-height: 34px; padding: 6px 13px; box-shadow: none; }
+  .pc .btn.small { border-radius: 5px; min-height: 29px; padding: 4px 10px; }
+  .pc .btn.primary { background: var(--accent); box-shadow: none; } .pc .btn.primary:hover { filter: brightness(1.08); }
+  .pc :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]), select, textarea) { border-radius: 6px; min-height: 35px; }
+  .pc :is(.tabs, .tabs button, .chips button) { border-radius: 6px; }
+  .pc dialog.dlg:not(.guide):not(.cron):not(.search-dlg) { border-radius: 10px; border: 1px solid var(--border); } .pc .dlg-foot { border-radius: 0 0 10px 10px; padding: 12px 18px; }
+  .pc .tile { border-radius: 8px; box-shadow: none; } .pc .tile:hover { box-shadow: none; background: var(--surface-2); }
+  .pc h1 { font-size: 22px; }
+  .pc .toast { border-radius: 8px; }
+
+  /* Menú a la izquierda */
+  .pc.con-lado { --lado: 226px; }
+  .pc.con-lado body { padding-left: var(--lado); }
+  .pc.con-lado header { position: fixed; inset: 0 auto 0 0; width: var(--lado); z-index: 7; background: var(--surface); box-shadow: 1px 0 0 var(--border); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .pc.con-lado .bar { height: 100%; max-width: none; margin: 0; padding: 14px 10px 10px; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 4px; }
+  .pc.con-lado .brand { flex: none; margin: 0 0 8px; padding: 0 6px; max-width: none; font-size: 15px; }
+  .pc.con-lado .search-btn { order: 1; display: flex; align-items: center; gap: 10px; width: 100%; height: 34px; padding: 0 10px; border-radius: 6px; background: var(--surface-2); font: inherit; font-size: 13.5px; cursor: default; }
+  .pc.con-lado .search-btn[hidden] { display: none; }
+  .pc.con-lado .search-btn:hover { color: var(--text); }
+  .pc.con-lado .help-btn { order: 3; margin: 0; background: none; } .pc.con-lado .help-btn:hover { background: var(--surface-2); }
+  .pc.con-lado .lado-t { display: inline; flex: 1; text-align: left; } .pc.con-lado .search-btn kbd { font: inherit; font-size: 11px; opacity: .75; }
+  .pc.con-lado header nav { order: 2; flex: 1 1 auto; min-height: 0; flex-direction: column; justify-content: flex-start; gap: 1px; padding: 6px 0; overflow: hidden auto; scrollbar-width: none; }
+  .pc.con-lado header nav.sigue { mask-image: linear-gradient(#000 calc(100% - 34px), transparent); -webkit-mask-image: linear-gradient(#000 calc(100% - 34px), transparent); }
+  .pc.con-lado .lado-aj { order: 3; background: none; } .pc.con-lado .lado-aj .lado-n { flex: 1; text-align: left; } .pc.con-lado .lado-aj:hover { background: var(--surface-2); } .pc.con-lado .lado-aj.active { background: var(--accent-2); color: var(--accent); font-weight: 600; box-shadow: inset 3px 0 0 var(--accent); }
+  .pc.con-lado .toast { margin-left: calc(var(--lado) / 2); }
+  .pc.con-lado header nav::-webkit-scrollbar { display: none; }
+  .pc.con-lado header nav > button { flex: 0 1 33px; min-height: 26px; width: 100%; padding: 0 10px; gap: 10px; border-radius: 6px; font-size: 13.5px; text-align: left; color: var(--text); transition: none; }
+  .pc.con-lado header nav > button .ic { color: var(--muted); } .pc.con-lado header nav > button:hover .ic { transform: none; }
+  .pc.con-lado header nav > button .lado-n { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+  .pc.con-lado header nav > button:hover:not(.active) { background: var(--surface-2); }
+  .pc.con-lado header nav > button.active { background: var(--accent-2); color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); } .pc.con-lado header nav > button.active .ic { color: inherit; animation: none; }
+  .pc.con-lado header nav > button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .pc.con-lado .lado-g { display: flex; align-items: flex-end; flex: 0 1 31px; min-height: 21px; padding: 0 10px 2px; font-size: 11.5px; font-weight: 600; color: var(--muted); user-select: none; }
+  .pc.con-lado .nav-ink { display: none; }
+  .pc.con-lado main { max-width: 1360px; padding: 20px 28px 40px; }
+  .pc.con-lado .side { top: 14px; } .pc.con-lado .net-bar { top: 12px; left: calc(50% + var(--lado) / 2); max-width: calc(100vw - var(--lado) - 24px); }
+
+  /* El saludo de Inicio, como encabezado y no como letrero */
+  .pc.con-lado:not([data-diseno="panorama"]) .hello { background: none; color: var(--text); box-shadow: none; padding: 2px 0 4px; min-height: 0; border-radius: 0; overflow: visible; }
+  .pc.con-lado:not([data-diseno="panorama"]) .hello::before, .pc.con-lado:not([data-diseno="panorama"]) .hello::after { display: none; }
+  .pc.con-lado:not([data-diseno="panorama"]) .hello :is(h1, .hello-text, .hello-text *) { color: inherit; text-shadow: none; }
+  .pc.con-lado:not([data-diseno="panorama"]) .hello .hello-edit { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 6px; backdrop-filter: none; }
+
+  /* Panorama: el paisaje ocupa lo que queda a la derecha del menú */
+  .pc.con-lado :is(.pan-escena, .pan-aud) { --vw: calc(100vw / var(--zoom, 1) - var(--lado)); margin-top: -20px; }
+}
+/* Ventana angosta: el menú queda en íconos */
+@media (min-width: 761px) and (max-width: 1020px) {
+  .pc.con-lado { --lado: 58px; }
+  .pc.con-lado .brand-name, .pc.con-lado .lado-t, .pc.con-lado .lado-n, .pc.con-lado .search-btn kbd { display: none; }
+  .pc.con-lado .brand { padding: 0; justify-content: center; } .pc.con-lado .search-btn, .pc.con-lado header nav > button { justify-content: center; padding: 0; position: relative; }
+  .pc.con-lado .lado-g { padding: 0; flex: none; min-height: 1px; height: 1px; margin: 5px 8px; background: var(--border); font-size: 0; }
+  .pc.con-lado header nav > button .nbadge { position: absolute; top: 1px; right: 2px; transform: scale(.85); }
+}
+@media print { .pc.con-lado body { padding-left: 0; } }

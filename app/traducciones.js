@@ -2130,5 +2130,7 @@ const TR = {
 "🖼️ Diseño de la app (en este celular)": ["🖼️ App design (on this phone)","🖼️ Visual do app (neste celular)"],
 "“Diseño de la app” cambia cómo se ve todo: prueba “Panorama”.": ["“App design” changes how everything looks: try “Panorama”.","“Visual do app” muda a aparência de tudo: experimente o “Panorama”."],
 "En la computadora, clic derecho sobre un renglón muestra lo que puedes hacer con él.": ["On a computer, right-click a row to see what you can do with it.","No computador, clique com o botão direito em uma linha para ver o que dá para fazer."],
-"“Novedades” dice qué cambió en cada actualización.": ["“What’s new” says what changed in each update.","“Novidades” diz o que mudou em cada atualização."]
+"“Novedades” dice qué cambió en cada actualización.": ["“What’s new” says what changed in each update.","“Novidades” diz o que mudou em cada atualização."],
+"Aceptar": ["OK","OK"],
+"Ayuda": ["Help","Ajuda"]
 };

@@ -92,6 +92,7 @@ const isActiveView = v => view.name === v || (view.name === 'edit' && v === 'lis
 const badge = n => n ? h('span', { class: 'nbadge' }, n) : null;
 // Arriba en la PC; en el celular, barra de abajo con las principales y "Más" para el resto
 function buildNav(items = navItems()) {
+  if (PC) { document.documentElement.classList.toggle('con-lado', items.length > 0); tituloVentana(); }
   fitTopNav(items);
   const order = ['inicio', 'list', 'report', 'anuncios', 'territorios'];
   const main = items.length <= 5 ? items : myView() && (myView().nav || []).length ? items.slice(0, 4)
@@ -106,10 +107,10 @@ function buildNav(items = navItems()) {
   setBrand(name || 'Programas');
   // Lupa de búsqueda rápida (también con Ctrl+K)
   const sb = document.querySelector('.search-btn');
-  if (sb) { sb.hidden = !items.length; if (!sb.childElementCount) { sb.append(icon('search', 19)); sb.onclick = openSearch; } }
+  if (sb) { sb.hidden = !items.length; if (!sb.childElementCount) { sb.append(icon('search', 19), h('span', { class: 'lado-t' }, 'Buscar'), ...(PC ? [h('kbd', { class: 'lado-t', style: { flex: 'none' } }, 'Ctrl+F')] : [])); sb.onclick = openSearch; } }
   // Ayuda de la pantalla que está abierta (app/ayuda.js)
   const hb = document.querySelector('.help-btn');
-  if (hb) { hb.hidden = !items.length; if (!hb.childElementCount) { hb.append(icon('help', 20)); hb.onclick = () => openHelp(); } }
+  if (hb) { hb.hidden = !items.length; if (!hb.childElementCount) { hb.append(icon('help', 20), h('span', { class: 'lado-t' }, 'Ayuda')); hb.onclick = () => openHelp(); } }
   // Píldora que se desliza a la sección activa; el ícono da un saltito solo al cambiar de sección
   const changed = buildNav.last !== view.name; buildNav.last = view.name;
   const top = document.querySelector('header nav'), bottom = document.querySelector('.tabbar');
@@ -162,6 +163,7 @@ function groupedNav(items) {
 const entryActive = i => i[3] ? i[3].some(k => isActiveView(k[0])) : isActiveView(i[0]);
 function fitTopNav(items) {
   const nav = document.querySelector('header nav');
+  if (PC && matchMedia('(min-width: 761px)').matches) return menuLado(nav, items); // programa de PC: a la izquierda (escritorio.js)
   const btn = i => {
     const [v, t, n, kids, ic] = i;
     const el = h('button', { class: entryActive(i) ? 'active' : null, onclick: e => {

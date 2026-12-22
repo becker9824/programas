@@ -306,7 +306,8 @@ function roomForPick(inp) {
   const fit = () => {
     const r = inp.getBoundingClientRect(), bar = document.querySelector('.tabbar');
     const bottom = (window.visualViewport ? visualViewport.height : innerHeight) - (bar ? bar.offsetHeight : 0);
-    const head = (document.querySelector('header') || {}).offsetHeight || 0;
+    const lado = document.documentElement.classList.contains('con-lado') && innerWidth > 760; // en la PC el menú va a un lado, no arriba
+    const head = lado ? 0 : (document.querySelector('header') || {}).offsetHeight || 0;
     if (bottom - r.bottom < Math.min(320, bottom * .55)) window.scrollBy({ top: r.top - head - 10, behavior: 'smooth' });
   };
   fit(); setTimeout(fit, 400); // otra vez cuando ya salió el teclado

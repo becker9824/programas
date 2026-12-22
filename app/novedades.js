@@ -4,6 +4,10 @@
 //   v = versión de la web y la PC · a = versión de Android que salió con ella (sin "a" si Android no cambió)
 //   es/en/pt = frases cortas para los hermanos (sin tecnicismos) · aEs/aEn/aPt = lo de Android, si es distinto
 const NOVEDADES = [
+  { v: '1.61.0', fecha: '2026-12-22',
+    es: ['El programa de PC tiene el menú fijo a la izquierda, con todas las secciones a la vista.', 'Se quitó la barra de desplazamiento: usa la rueda del ratón o las flechas.', 'Se ve menos como página web: botones más sencillos y preguntas en ventanas de Windows.'],
+    en: ['The PC program has a fixed menu on the left, with every section in view.', 'The scroll bar is gone: use the mouse wheel or the arrow keys.', 'It looks less like a web page: simpler buttons, and questions in Windows dialogs.'],
+    pt: ['O programa de PC tem o menu fixo à esquerda, com todas as seções à vista.', 'A barra de rolagem foi retirada: use a roda do mouse ou as setas.', 'Parece menos uma página da web: botões mais simples e perguntas em janelas do Windows.'] },
   { v: '1.60.0', a: '2.15.0', fecha: '2026-12-21',
     es: ['En la computadora ya funciona el clic derecho: abre, copia o elimina desde ahí.', 'El programa de PC tiene menú arriba (Archivo, Edición, Ver, Ir a) y atajos de teclado.', 'Cada actualización te dirá aquí lo que cambió.'],
     en: ['Right-click now works on the computer: open, copy or delete from there.', 'The PC program has a menu bar (File, Edit, View, Go to) and keyboard shortcuts.', 'Every update will tell you here what changed.'],

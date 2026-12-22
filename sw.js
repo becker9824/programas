@@ -1,6 +1,6 @@
 // Guarda la app en el celular para que abra rápido y funcione sin internet.
 // Sube el número de versión cada vez que cambies index.html o app/.
-const CACHE = 'programas-v76';
+const CACHE = 'programas-v77';
 const FILES = [
   './',
   './index.html',
@@ -27,6 +27,7 @@ const FILES = [
   './app/novedades.js',
   './app/escritorio.js',
   './app/panorama.css',
+  './app/escritorio.css',
   './app/panorama.js',
   './app/perfil.js',
   './app/publicadores.js',

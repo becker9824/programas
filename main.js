@@ -206,6 +206,13 @@ function menuPrincipal(win, secciones = []) {
 function clicDerecho(win) {
   const mia = e => e.senderFrame && e.senderFrame.url.startsWith('app://programas/'); // solo la página del programa
   ipcMain.on('secciones', (e, items) => { if (mia(e) && Array.isArray(items)) menuPrincipal(win, items.filter(x => x && x.v && x.t)); });
+  ipcMain.on('confirmar', (e, texto, botones, cuidado) => {
+    e.returnValue = false;
+    if (!mia(e)) return;
+    const [si, no] = Array.isArray(botones) ? botones.map(x => String(x).slice(0, 30)) : ['Aceptar', 'Cancelar'];
+    // Al borrar, la tecla Enter cancela: así no se borra nada sin querer
+    e.returnValue = dialog.showMessageBoxSync(win, { type: cuidado ? 'warning' : 'question', title: 'Programas', message: String(texto).slice(0, 2000), buttons: [si, no], defaultId: cuidado ? 1 : 0, cancelId: 1, noLink: true }) === 0;
+  });
   // Menú de un renglón: lo arma la página (app/escritorio.js) y aquí se muestra como menú de Windows
   ipcMain.handle('menu', (e, items) => new Promise(listo => {
     if (!mia(e) || !Array.isArray(items)) return listo(-1);

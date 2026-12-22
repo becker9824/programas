@@ -5,6 +5,32 @@
 const PC = window.pcNativo || null;
 if (PC) document.documentElement.classList.add('pc');
 
+// Menú fijo a la izquierda: todas las secciones a la vista, por tema (o sueltas, si así lo eligió en Personalizar)
+function menuLado(nav, items) {
+  const y = nav.scrollTop;
+  const btn = ([v, n, c]) => h('button', { class: isActiveView(v) ? 'active' : null, title: n, 'aria-current': isActiveView(v) ? 'page' : null, onclick: () => go({ name: v }) }, icon(v, 18), h('span', { class: 'lado-n' }, n), badge(c));
+  // Ajustes se queda siempre abajo, junto a Ayuda
+  const aj = items.find(i => i[0] === 'settings'), viejo = document.querySelector('.lado-aj');
+  if (viejo) viejo.remove();
+  if (aj) { const b = btn(aj); b.classList.add('search-btn', 'lado-aj'); document.querySelector('.help-btn').before(b); }
+  items = items.filter(i => i !== aj);
+  const list = menuSuelto() ? [items] : [items.filter(i => !NAV_GROUPS.some(g => g[3].includes(i[0]))), ...NAV_GROUPS.map(g => [g[1], ...items.filter(i => g[3].includes(i[0]))]).filter(g => g.length > 1)];
+  nav.replaceChildren(...list.flatMap(g => typeof g[0] === 'string' ? [h('div', { class: 'lado-g' }, g[0]), ...g.slice(1).map(btn)] : g.map(btn)));
+  nav.scrollTop = y;
+  const on = nav.querySelector('.active');
+  if (on) on.scrollIntoView({ block: 'nearest' });
+  nav.onscroll = () => nav.classList.toggle('sigue', nav.scrollHeight - nav.clientHeight - nav.scrollTop > 6); // se desvanece abajo si hay más
+  nav.onscroll();
+}
+function tituloVentana() {
+  const s = nube.acceso && navItems(true).find(([v]) => isActiveView(v));
+  document.title = s && s[0] !== 'inicio' ? t(s[1]) + ' - Programas' : 'Programas';
+}
+// Las preguntas (“¿Eliminar…?”) salen en una ventana de Windows, con sus botones en el idioma de la app
+if (PC && PC.confirmar) {
+  window.confirm = m => PC.confirmar(t(String(m)), [t('Aceptar'), t('Cancelar')], /^¿(Eliminar|Borrar|Quitar)/.test(m));
+}
+
 // Borrar desde el menú: usa el mismo botón “Eliminar” de su ventana, con su misma pregunta de confirmación
 function borrarDesde(abrir) {
   abrir();
