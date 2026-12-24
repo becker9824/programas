@@ -308,6 +308,7 @@ function renderHome() {
   return h('div', null,
     hero,
     setupChecklist(),
+    FB_CONFIG ? tarjetaInstalar(true) : null,
     FB_CONFIG && !EMU ? pushCard(true) : null,
     easyAsked() ? null : h('div', { class: 'card easy-ask' },
       h('strong', null, '👓 ¿Te cuesta leer o usar la app?'),

@@ -492,7 +492,7 @@ function askConfirm(key) {
 function pushCard(compact) {
   const box = h('div', { class: compact ? 'card push-card' : 'push-card-flat' });
   const paint = async () => {
-    if (!(await pushSupported())) { box.replaceChildren(compact ? '' : h('p', { class: 'muted small-text' }, location.protocol === 'app:'
+    if (!(await pushSupported())) { if (!compact && faltaInstalar()) return box.replaceWith(tarjetaInstalar(false)); box.replaceChildren(compact ? '' : h('p', { class: 'muted small-text' }, location.protocol === 'app:'
       ? '🔔 Los avisos al celular llegan en la app del celular o en la página web; en la app de PC no.' : '🔔 Este navegador no puede recibir avisos.')); if (compact) box.remove(); return; }
     const on = pushOn();
     if (compact && (on || (() => { try { return localStorage.getItem('avisos-no-' + nube.user.uid); } catch (e) { return null; } })())) { box.remove(); return; }

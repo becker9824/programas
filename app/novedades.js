@@ -4,6 +4,10 @@
 //   v = versión de la web y la PC · a = versión de Android que salió con ella (sin "a" si Android no cambió)
 //   es/en/pt = frases cortas para los hermanos (sin tecnicismos) · aEs/aEn/aPt = lo de Android, si es distinto
 const NOVEDADES = [
+  { v: '1.63.0', fecha: '2026-12-23',
+    es: ['En iPhone y iPad, una guía con dibujos te enseña a instalar la app en tu pantalla de inicio.'],
+    en: ['On iPhone and iPad, a picture guide shows you how to install the app on your Home Screen.'],
+    pt: ['No iPhone e no iPad, um guia com desenhos ensina a instalar o app na tela de início.'] },
   { v: '1.62.0', a: '2.16.0', fecha: '2026-12-22',
     es: ['En el celular, deja el dedo presionado sobre un hermano, una semana o un evento para ver qué puedes hacer.', 'El gesto y el botón de regresar vuelven a la sección anterior.', 'En la web también está el menú a la izquierda, sin barra de desplazamiento.'],
     en: ['On your phone, press and hold a person, a week or an event to see what you can do.', 'The back gesture and button return to the previous section.', 'The web version also has the menu on the left, with no scroll bar.'],
